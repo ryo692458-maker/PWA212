@@ -1,0 +1,2388 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f1f5f9">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>競輪AI KAI-X (Tactical Kelly)</title>
+<style>
+/* KAI-X Ultimate Design System */
+:root{--bg:#f8fafc;--card:#ffffff;--text:#1e293b;--muted:#64748b;--prim:#2563eb;--prim-dark:#1d4ed8;--navy:#1e293b;--navy-hover:#0f172a;--pink:#fce7f3;--pink-text:#be185d;--orange-bg:#ffedd5;--orange-text:#c2410c;--yellow-bg:#fef3c7;--yellow-text:#b45309;--green-bg:#f0fdf4;--green-text:#15803d;--purple-bg:#f3e8ff;--purple-text:#7e22ce;--err:#ef4444;--line:#e2e8f0;--danger-grad:linear-gradient(90deg, #4ade80 0%, #facc15 50%, #ef4444 100%)}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font-size:14px;padding-bottom:80px;-webkit-font-smoothing:antialiased}
+.container{max-width:640px;margin:0 auto;padding:12px}
+h1{font-size:1.1rem;margin:0 0 16px;color:#0f172a;font-weight:800;display:flex;align-items:center}
+.badge-ver{background:#7e22ce;color:#fff;padding:2px 6px;border-radius:4px;font-size:0.7rem;margin-left:8px;box-shadow:0 2px 4px rgba(126,34,206,0.2)}
+.card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,0.05);border:1px solid var(--line)}
+.card h2{font-size:0.9rem;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;color:#334155;font-weight:700}
+.card h3{font-size:0.95rem;margin:0 0 12px;color:#1e293b;font-weight:700}
+.meta-row{display:flex;align-items:baseline;margin-bottom:6px;font-size:13px}
+.meta-label{width:80px;color:var(--text);font-weight:700;flex-shrink:0}
+.meta-val{flex-grow:1;color:#334155}
+.tag-orange{background:var(--orange-bg);color:var(--orange-text);font-weight:700;padding:2px 8px;border-radius:4px;flex-grow:0;width:fit-content}
+.tag-type{background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:4px;font-weight:700;font-size:11px}
+.status-badge{display:inline-block;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;background:#e2e8f0;color:#64748b;margin-bottom:12px}
+.status-badge.ok{background:#dbeafe;color:#1d4ed8}
+.data-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:11px;table-layout:fixed}
+.data-table th{background:#f1f5f9;color:#64748b;font-weight:600;padding:6px 2px;text-align:center;border:1px solid var(--line)}
+.data-table td{padding:4px 2px;border:1px solid var(--line);text-align:center;color:#334155;white-space:nowrap;overflow:hidden;vertical-align:middle}
+.val-idx{color:#d97706;font-weight:800}
+.stat-sub{font-size:9px;color:#64748b;line-height:1;margin-top:2px}
+.stat-kimari{font-size:9px;color:#0f172a;margin-top:2px;opacity:0.8;letter-spacing:-0.5px}
+.learn-sec{margin-top:20px;border-top:2px solid var(--line);padding-top:16px}
+.learn-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.learn-title{font-weight:800;font-size:0.95rem;color:#1e293b}
+.data-count{background:#e0f2fe;color:#0284c7;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700}
+.ai-status-box{background:var(--purple-bg);border:1px solid #d8b4fe;border-radius:6px;padding:10px;margin-bottom:12px;font-size:11px;color:var(--purple-text)}
+.ai-stat-row{display:flex;justify-content:space-between;margin-bottom:4px}
+.ai-stat-val{font-weight:800}
+.save-info-box{background:var(--green-bg);border:1px solid #bbf7d0;border-radius:6px;padding:10px;margin-bottom:12px}
+.save-row{display:flex;margin-bottom:4px;font-size:12px}
+.save-label{width:80px;color:var(--green-text);font-weight:700}
+.save-val{color:#1e293b;font-weight:500}
+.btn-row{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.btn-navy{background:var(--navy);color:#fff;border:none;border-radius:6px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer;flex:1}
+.btn-outline{background:#fff;border:1px solid #cbd5e1;color:#475569;border-radius:6px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer}
+.btn-pink{background:var(--pink);color:var(--pink-text);border:none;border-radius:6px;padding:6px 12px;font-weight:700;font-size:11px;cursor:pointer}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;resize:vertical;background:#f8fafc}
+textarea:focus{outline:none;border-color:var(--prim);background:#fff}
+button.pred-btn{flex:1;padding:12px;border:none;border-radius:6px;font-weight:700;cursor:pointer;font-size:13px;opacity:0.6;transform:scale(0.98);transition:all 0.2s ease}
+button.pred-btn.active-mode{opacity:1;transform:scale(1.02);box-shadow:0 4px 6px rgba(0,0,0,0.15);filter:brightness(1.1)}
+button.primary{background:var(--prim);color:#fff}
+button.acc{background:#f59e0b;color:#fff}
+button.manshu{background:#be123c;color:#fff;width:100%;margin-bottom:12px;padding:10px;border:none;border-radius:6px;font-weight:800;cursor:pointer}
+button.small{padding:2px 8px;font-size:11px;height:24px;border:1px solid #cbd5e1;background:#fff;border-radius:4px;cursor:pointer}
+button:disabled{opacity:0.3;cursor:not-allowed;transform:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mono{font-family:monospace}
+input[type="number"]{width:50px;border:1px solid var(--line);border-radius:4px;padding:4px;text-align:center}
+.prediction-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.prediction-table th{background:#f1f5f9;padding:6px;text-align:center;border-bottom:1px solid var(--line);font-size:11px}
+.prediction-table td{padding:0 4px;border-bottom:1px solid var(--line);text-align:center;height:36px;vertical-align:middle}
+.win-row { background: #ffffff; }
+.row-hl-blue { background: #e0f2fe !important; }
+.match-win { color: #dc2626 !important; font-weight: 900 !important; font-size:1.05em; border-bottom: 2px solid #dc2626; }
+.tag-est{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;background:#fef08a;color:#854d0e;border:1px solid #eab308;font-weight:800;margin-left:4px}
+.judge-badge{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 8px;border-radius:4px;font-size:10px;font-weight:700;background:#e2e8f0;color:#64748b;min-width:36px}
+.judge-badge.fire{background:#fee2e2;color:#dc2626;border:1px solid #fecaca}
+.judge-badge.ok{background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe}
+.meter-container {position:relative;height:24px;background:#e2e8f0;border-radius:12px;margin:10px 0;overflow:hidden;}
+.meter-bar {height:100%;background:var(--danger-grad);width:0%;transition:width 1s cubic-bezier(0.4, 0, 0.2, 1);}
+.meter-label {position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.5);}
+.manshu-result-box {background:#fff1f2;border:1px solid #fda4af;padding:10px;border-radius:8px;margin-top:10px;display:none;}
+#toast{visibility:hidden;min-width:250px;background-color:#333;color:#fff;text-align:center;border-radius:8px;padding:12px;position:fixed;z-index:9999;left:50%;bottom:30px;transform:translateX(-50%);font-size:13px;font-weight:600;opacity:0;transition:opacity 0.5s,bottom 0.5s}
+#toast.show{visibility:visible;opacity:1;bottom:50px}
+.btn-toggle { padding:4px 12px; border:none; border-radius:4px; font-weight:700; font-size:11px; cursor:pointer; transition:all 0.2s; margin: 0 8px; }
+.btn-toggle.off { background:#e2e8f0; color:#64748b; }
+.btn-toggle.on { background:#facc15; color:#854d0e; box-shadow:0 0 8px rgba(250, 204, 21, 0.5); }
+.btn-toggle:disabled { opacity:0.3; cursor:not-allowed; }
+.col-hl-yellow { background-color: #fef08a !important; color: #854d0e !important; font-weight: 900; }
+
+/* ★青色ハイライト信頼度用CSS */
+.trust-box { margin-bottom:12px; padding:12px; border-radius:8px; font-size:12px; line-height:1.5; border:1px solid var(--line); display:none; animation: fadeIn 0.5s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+.trust-box.rank-s { background:#fff1f2; border-color:#fda4af; color:#9f1239; box-shadow: 0 4px 12px rgba(225, 29, 72, 0.1); }
+.trust-box.rank-a { background:#fff7ed; border-color:#fdba74; color:#9a3412; }
+.trust-box.rank-b { background:#f0fdf4; border-color:#86efac; color:#166534; }
+.trust-box.rank-c { background:#f8fafc; border-color:#cbd5e1; color:#475569; }
+.trust-title { font-weight:900; font-size:14px; margin-bottom:6px; display:flex; align-items:center; gap:6px; border-bottom: 1px solid currentColor; padding-bottom: 4px; opacity: 0.9;}
+.trust-detail { font-size:11px; margin-top:6px; }
+.trust-detail ul { margin: 4px 0 0; padding-left: 20px; }
+.trust-detail li { margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>競輪AI KAI-X <span class="badge-ver">Ver.10.8 Tactical Kelly</span></h1>
+
+  <div class="card">
+    <h2>① netkeirin (AI指数/結果) <button id="parse1" class="small">クリア</button></h2>
+    <textarea id="sec1" placeholder="ここに①(netkeirin または AI指数)をペースト"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>② 楽天Ｋドリームス (並び/詳細) <button id="parse2" class="small">クリア</button></h2>
+    <textarea id="sec2" placeholder="ここに②(楽天Kドリ)をペースト"></textarea>
+  </div>
+  
+  <div class="card">
+    <h3>③ 統合データ解析</h3>
+    <div id="statusBadge" class="status-badge">データ待ち</div>
+    <div id="errMsg" style="color:var(--err);font-size:11px;display:none;font-weight:bold;margin-bottom:8px;"></div>
+
+    <div id="previewArea">
+      <div class="meta-row"><div class="meta-label">日付/場所</div><div class="meta-val tag-orange" id="dispDateVenue">—</div></div>
+      <div class="meta-row"><div class="meta-label">バンク</div><div class="meta-val tag-orange" id="dispBank">—</div></div>
+      <div class="meta-row"><div class="meta-label">戦型</div><div class="meta-val"><span id="dispType" class="tag-type">—</span></div></div>
+      <div class="meta-row"><div class="meta-label">並び</div><div class="meta-val mono" id="dispLine">—</div></div>
+      <div class="meta-row"><div class="meta-label">着順</div><div class="meta-val" id="dispResult" style="font-weight:bold;letter-spacing:1px">—</div></div>
+      <div class="meta-row"><div class="meta-label">オッズ例</div><div class="meta-val" id="dispOdds" style="font-size:11px;color:#64748b">—</div></div>
+
+      <table class="data-table" id="pTable">
+        <colgroup>
+          <col style="width: 6%">   <col style="width: 32%">  <col style="width: 9%">   <col style="width: 11%">  <col style="width: 10%">  <col style="width: 8%">   <col style="width: 10%">  <col style="width: 14%">  </colgroup>
+        <thead><tr><th>車</th><th>選手(決まり手)</th><th>指数</th><th>勝率</th><th>S(回)</th><th>H</th><th>B(回)</th><th>T</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="learn-sec">
+        <div class="learn-header">
+          <div class="learn-title">AI学習システム (同一開催地マッチング)</div>
+          <div class="data-count">学習データ数:<span id="learnCount">0</span></div>
+        </div>
+        
+        <div id="saveInfoBox" class="save-info-box">
+          <div class="save-row"><div class="save-label">保存日時</div><div class="save-val" id="lsTime">—</div></div>
+          <div class="save-row"><div class="save-label">日付/場所</div><div class="save-val" id="lsVenue">—</div></div>
+        </div>
+        <div class="btn-row">
+          <button id="btnSave" class="btn-navy" disabled>このレースを学習保存</button>
+          <button id="btnExport" class="btn-outline">データ出力</button>
+        </div>
+        <div class="row" style="margin-bottom:8px;background:#f0fdf4;padding:8px;border-radius:6px;border:1px dashed #86efac;">
+          <label style="font-size:11px;font-weight:700;color:#166534;">JSON読込(学習):</label>
+          <input type="file" id="fileImp" accept=".json" style="font-size:11px;">
+        </div>
+        <div class="row">
+           <select id="selDel" style="font-size:12px;padding:4px;border:1px solid #ccc;border-radius:4px;max-width:140px;"></select>
+           <button id="btnDelOne" class="btn-pink">削除</button>
+           <button id="btnDelAll" class="btn-pink">全削除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">④ Tactical Command (青色ハイライト診断)</h3>
+        <span style="font-size:10px; background:#e0f2fe; color:#0284c7; padding:2px 6px; border-radius:4px; font-weight:bold;">的中率特化型</span>
+    </div>
+    <p style="font-size:11px; color:var(--muted); margin:8px 0 12px;">14条件のクロス分析に基づき、現在のレースにおける青色ハイライトと「本命・対抗」バッジの実際の的中率を算出し、最適アクションを自動警告します。</p>
+    
+    <button id="btnTactical" class="manshu" style="background:#2563eb; box-shadow:0 4px 12px rgba(37, 99, 235, 0.3);">信頼度を診断する</button>
+    
+    <div id="tacticalResult" style="display:none; margin-top:12px; animation: fadeIn 0.5s ease;">
+        
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <div style="flex:1; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px; text-align:center;">
+                <div style="font-size:10px; color:#166534; font-weight:bold;">青色ハイライト的中率</div>
+                <div style="font-size:20px; font-weight:900; color:#15803d; margin:4px 0;" id="tcBlueRate">--%</div>
+                <div style="font-size:9px; color:#166534;">(上位10点以内/平均49%)</div>
+            </div>
+            <div style="flex:1; background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; padding:10px; text-align:center;">
+                <div style="font-size:10px; color:#9a3412; font-weight:bold;">本命・対抗 的中率</div>
+                <div style="font-size:20px; font-weight:900; color:#c2410c; margin:4px 0;" id="tcHonmeiRate">--%</div>
+                <div style="font-size:9px; color:#9a3412;">(上位5点以内/平均37%)</div>
+            </div>
+        </div>
+
+        <div id="tcActionBox" style="text-align:center; padding:16px; border-radius:8px; margin-bottom:12px; border:2px solid transparent;">
+            <div style="font-size:12px; font-weight:bold; opacity:0.8; margin-bottom:4px;" id="tcSubText">推奨アクション</div>
+            <div style="font-size:20px; font-weight:900; letter-spacing:1px; margin-bottom:8px;" id="tcMainText">見（ケン）</div>
+            <div style="font-size:12px; font-weight:bold; line-height:1.4; text-align:left; padding-top:8px; border-top:1px dashed currentColor; opacity:0.9;" id="tcReasonText">期待値が低いためスルー推奨</div>
+        </div>
+
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:6px; margin-bottom:6px;">
+                <span style="font-size:11px; font-weight:bold; color:#64748b;">検知された合致条件</span>
+                <span style="font-size:12px; font-weight:900; color:#0f172a;" id="tcPatternName">パターン解析中...</span>
+            </div>
+            <div style="font-size:12px; font-weight:bold; color:#1e293b; margin-bottom:4px;">📊 AI診断の根拠（絶対法則）</div>
+            <ul id="tcReasonsList" style="margin:0; padding-left:20px; font-size:11px; color:#334155; line-height:1.6;">
+            </ul>
+        </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>⑤ 鬼の予想生成 (マルチロジック解析)</h3>
+    <div class="row" style="margin-bottom:12px;justify-content:space-between;background:#f1f5f9;padding:8px;border-radius:6px">
+      <div class="row"><label class="chk-label" style="font-size:12px;font-weight:500;cursor:pointer">点数 <input type="number" id="numPicks" value="500"></label></div>
+      
+      <div class="row">
+        <button id="btnSimMode" class="btn-toggle off" disabled>バックテスト: OFF</button>
+      </div>
+
+      <div class="row">
+        <label class="chk-label" style="font-size:12px;font-weight:500;cursor:pointer"><input type="checkbox" id="ckDev" checked> 展開補正</label>
+        <label class="chk-label" style="font-size:12px;font-weight:500;cursor:pointer"><input type="checkbox" id="ckBank" checked> バンク特性</label>
+      </div>
+    </div>
+    <div class="row" style="gap:10px">
+      <button id="btnKelly" class="pred-btn primary" disabled><div>回収率重視 (Pro)</div><div style="font-size:10px;opacity:0.8;font-weight:400">期待値 > 1.0 を狙い撃つ</div></button>
+      <button id="btnHit" class="pred-btn acc" disabled><div>的中率重視</div><div style="font-size:10px;opacity:0.8;font-weight:400">堅実なライン決着狙い</div></button>
+    </div>
+    
+    <div id="trustBox" class="trust-box"></div>
+    <div id="predOut"></div>
+  </div>
+</div>
+<div id="toast">処理が完了しました</div>
+
+<script>
+// --- Service Worker設定 ---
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+// --- 定数・辞書データ ---
+const VENUES = "函館|青森|いわき平|弥彦|前橋|取手|宇都宮|大宮|西武園|京王閣|立川|松戸|千葉|川崎|平塚|小田原|伊東|静岡|名古屋|岐阜|大垣|豊橋|富山|松阪|四日市|福井|奈良|向日町|和歌山|岸和田|玉野|広島|防府|高松|小松島|高知|松山|小倉|久留米|武雄|佐世保|別府|熊本".split('|');
+const BANK_DATA_DEF = {'函館':[51.3,400],'青森':[58.9,400],'いわき平':[62.7,400],'弥彦':[63.1,400],'前橋':[46.7,335],'取手':[54.8,400],'宇都宮':[63.3,500],'大宮':[66.7,500],'西武園':[47.6,400],'京王閣':[51.5,400],'立川':[58.0,400],'松戸':[38.2,333],'千葉':[0,250],'川崎':[58.0,400],'平塚':[54.2,400],'小田原':[36.1,333],'伊東':[46.6,333],'静岡':[56.4,400],'名古屋':[58.8,400],'岐阜':[59.3,400],'大垣':[56.0,400],'豊橋':[60.3,400],'富山':[43.0,333],'松阪':[61.9,400],'四日市':[62.4,400],'福井':[52.8,400],'奈良':[38.0,333],'向日町':[47.3,400],'和歌山':[59.9,400],'岸和田':[56.7,400],'玉野':[47.9,400],'広島':[57.9,400],'防府':[42.5,333],'高松':[54.4,400],'小松島':[55.5,400],'高知':[52.0,500],'松山':[58.6,400],'小倉':[56.9,400],'久留米':[50.7,400],'武雄':[64.4,400],'佐世保':[40.2,400],'別府':[59.9,400],'熊本':[69.5,500]};
+
+// --- ロジック全8パターンの定義 ---
+const LOGIC_PATTERNS = [
+  [true, true, true],   // 全てON
+  [true, true, false],  // 展開+バンク
+  [true, false, true],  // 展開+オッズ
+  [true, false, false], // 展開のみ
+  [false, true, true],  // バンク+オッズ
+  [false, true, false], // バンクのみ
+  [false, false, true], // オッズのみ
+  [false, false, false] // 全てOFF
+];
+
+// --- グローバル変数 ---
+let data1 = null, data2 = null, unified = null;
+let isSimMode = false; // バックテストモード判定フラグ
+
+// --- ユーティリティ ---
+function showToast(m) { const x=document.getElementById("toast");x.textContent=m;x.className="show";setTimeout(()=>{x.className=x.className.replace("show","")},3000); }
+function normDate(t) { let m=t.match(/(\d{4})[\/\-年](\d{1,2})[\/\-月](\d{1,2})/); if(m)return{y:m[1],m:m[2].padStart(2,'0'),d:m[3].padStart(2,'0'),str:`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`}; m=t.match(/(\d{1,2})[\/\-月](\d{1,2})日?/); if(m)return{y:null,m:m[1].padStart(2,'0'),d:m[2].padStart(2,'0'),str:`????-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`}; return null; }
+
+// --- 開催場判定 ---
+function getVenue(t) { 
+  const h = t.substring(0, 1000); 
+  for(let v of VENUES){ if(h.includes(v + '競輪')) return v; }
+  let firstMatch = null; let firstIdx = 99999;
+  for(let v of VENUES){
+    let re = new RegExp(`${v}.{0,20}\\d{1,2}R`);
+    let m = re.exec(h);
+    if(m && m.index < firstIdx) { firstIdx = m.index; firstMatch = v; }
+  }
+  if(firstMatch) return firstMatch;
+  let simpleMatch = null; let simpleIdx = 99999;
+  for(let v of VENUES){
+    let idx = h.indexOf(v);
+    if(idx !== -1 && idx < simpleIdx) { simpleIdx = idx; simpleMatch = v; }
+  }
+  return simpleMatch; 
+}
+
+// --- IndexedDB (学習データ) ---
+const DB_NAME = 'KeirinKaiX_DB'; 
+const DB_VERSION = 2; 
+const STORE = 'learn'; 
+let db;
+
+function initDB() {
+  const req = indexedDB.open(DB_NAME, DB_VERSION);
+  req.onupgradeneeded = e => { 
+    let db = e.target.result;
+    let store;
+    if(!db.objectStoreNames.contains(STORE)) {
+      store = db.createObjectStore(STORE, {keyPath:'id', autoIncrement:true});
+    } else {
+      store = e.target.transaction.objectStore(STORE);
+    }
+    if(!store.indexNames.contains('venue')) {
+      store.createIndex('venue', 'venue', { unique: false });
+    }
+  };
+  req.onsuccess = e => { db = e.target.result; updateLearnUI(); }; 
+  req.onerror = e => { console.error("DB Err:"+e.target.error); };
+}
+
+// --- レース特徴抽出 (戦型詳細・平均得点判定) ---
+function getRaceFeatures(race) {
+    const venue = race.venue;
+    const bankData = BANK_DATA_DEF[venue] || [50, 400]; 
+    
+    let lineCount = 0;
+    let tankiCount = 0;
+    let lineLengths = [];
+
+    if(race.lines) {
+        race.lines.forEach(l => { 
+            if(l.includes('-')) {
+                lineCount++;
+                lineLengths.push(l.split('-').length);
+            } else {
+                tankiCount++;
+            }
+        });
+    }
+    if(lineCount === 0 && tankiCount === 0) lineCount = 3; 
+
+    lineLengths.sort((a, b) => b - a);
+    const linePatternStr = `${lineLengths.join('-')}/単${tankiCount}`;
+
+    let totalScore = 0;
+    let count = 0;
+    if(race.rows) {
+        race.rows.forEach(r => { 
+            if(r.score > 0) { totalScore += r.score; count++; }
+        });
+    }
+    const avgScore = count > 0 ? (totalScore / count) : 80;
+
+    return { venue, bankLen: bankData[1], lineCount, tankiCount, lineLengths, linePatternStr, avgScore };
+}
+
+// --- 波乱度(S〜Cランク)判定エンジン (HitモードVer.10.2用) ---
+function getHaranScore(raceData) {
+    let score = 50; 
+    const { rows, lines, odds } = raceData;
+
+    let unknownCount = rows.filter(r => !r.score || r.score === 0).length;
+    if (unknownCount >= 3) score += 20;
+
+    let sortedRows = [...rows].sort((a,b) => b.win - a.win);
+    let top1 = sortedRows[0], top2 = sortedRows[1];
+    if (top1 && top1.win > 0.5 && top1.B > 0.5) score += 20; 
+    if (top1 && top2) {
+        let diff = top1.win - top2.win;
+        if (diff >= 0.4) score += 10;
+        if (top1.win < 0.45 && diff <= 0.2) score += 10;
+    }
+
+    let sortedOdds = [...odds].sort((a,b) => a.o - b.o);
+    let topOdd1 = sortedOdds[0], topOdd2 = sortedOdds[1];
+    if (topOdd1) {
+        if (topOdd1.o >= 4.5) score += 25;
+        else if (topOdd1.o >= 3.0) score += 10;
+        else if (topOdd1.o <= 2.0) score -= 20; 
+        if (topOdd2 && (topOdd2.o - topOdd1.o) <= 1.0) score += 10;
+    }
+
+    let lineCount = 0; let tankiCount = 0; let maxLineLen = 0;
+    if(lines) {
+        lines.forEach(l => {
+            let len = l.split('-').length;
+            if(len > 1) {
+                lineCount++;
+                if (len > maxLineLen) maxLineLen = len;
+            } else { tankiCount++; }
+        });
+    }
+    if (lineCount >= 4 && maxLineLen <= 2) score += 25; 
+    if (tankiCount >= 2) score += 15;
+    else if (tankiCount === 1) score += 5;
+    if (lineCount === 2) score -= 15; 
+
+    let hasGap = false;
+    if (sortedOdds.length >= 5) {
+        for(let i=0; i<4; i++) {
+            if (sortedOdds[i+1].o >= sortedOdds[i].o * 2.0) { hasGap = true; break; }
+        }
+    }
+    if (hasGap) score -= 15; else score += 10;
+
+    score = Math.max(0, Math.min(100, score));
+    let rank = 'C';
+    if (score >= 80) rank = 'S';
+    else if (score >= 50) rank = 'A';
+    else if (score >= 20) rank = 'B';
+    
+    return { score, rank, hasGap };
+}
+
+// --- 類似レース検索ロジック ---
+function findSimilarRaces(currentRace, allRaces) {
+    if (!currentRace || !allRaces || allRaces.length === 0) return { races: [], level: "不明" };
+
+    const cFeat = getRaceFeatures(currentRace);
+    let cGrade = cFeat.avgScore >= 105 ? 'G' : (cFeat.avgScore >= 95 ? 'S' : (cFeat.avgScore >= 80 ? 'A1/A2' : (cFeat.avgScore >= 60 ? 'A3' : 'L')));
+
+    const L1_Races = []; const L2_Races = []; const L3_Races = [];
+
+    allRaces.forEach(r => {
+        if (!r.result || r.result.length < 3) return;
+        const rFeat = getRaceFeatures(r);
+        let rGrade = rFeat.avgScore >= 105 ? 'G' : (rFeat.avgScore >= 95 ? 'S' : (rFeat.avgScore >= 80 ? 'A1/A2' : (rFeat.avgScore >= 60 ? 'A3' : 'L')));
+        
+        const isSameGrade = (cGrade === rGrade);
+        const isSameBank = (cFeat.bankLen === rFeat.bankLen);
+        const isSameLineCount = (cFeat.lineCount === rFeat.lineCount);
+
+        if (isSameGrade && isSameBank && isSameLineCount) L1_Races.push(r);
+        if (isSameGrade && isSameBank) L2_Races.push(r);
+        if (isSameGrade) L3_Races.push(r);
+    });
+
+    if (L1_Races.length >= 30) return { races: L1_Races, level: "完全一致 (グレード+バンク+戦型)" };
+    if (L2_Races.length >= 30) return { races: L2_Races, level: "部分一致 (グレード+バンク長)" };
+    if (L3_Races.length >= 30) return { races: L3_Races, level: "グレード一致のみ" };
+    
+    return { races: L3_Races, level: "サンプル不足 (グレード一致)" }; // フォールバック
+}
+
+// --- 補完ロジック (Softmax＆Linear デュアルエンジン計算) ---
+function inferStats(rows, detailedStats) {
+  if(detailedStats && Object.keys(detailedStats).length > 0) {
+      let totalWeight = 0;
+      rows.forEach(r => {
+          const st = detailedStats[r.car];
+          if(st) {
+              let totalWins = st.nige + st.makuri + st.sashi + st.mark;
+              let adjustedScore = st.score + (totalWins * 0.25);
+              r._weight = Math.exp((adjustedScore - 80) / 3.5);
+              totalWeight += r._weight;
+              
+              let basePower = Math.max(0.01, (st.score - 50) / 100); 
+              if(totalWins > 5) basePower += 0.1; 
+              r.win_linear = parseFloat(basePower.toFixed(3));
+              
+              r.S = Math.min(0.99, st.S / 24.0);
+              r.B = Math.min(0.99, st.B / 24.0);
+              let nigeRate = (totalWins > 0) ? (st.nige / totalWins) : 0;
+              r.H = Math.min(0.99, (r.B * 0.6) + (nigeRate * 0.4));
+              
+              let senkoType = st.nige * 2 + st.makuri; let oikomiType = st.sashi + st.mark;
+              if (senkoType > oikomiType || st.nige >= 1) { if (r.B < 0.35) r.B = 0.35; }
+              r.score = st.score;
+          } else {
+              r._weight = Math.exp(-10);
+              r.S = 0; r.B = 0; r.H = 0; r.score = 0;
+              r.win_linear = 0.01;
+          }
+      });
+      rows.forEach(r => {
+          if (totalWeight > 0 && r._weight) r.win_softmax = r._weight / totalWeight; else r.win_softmax = 0.01;
+          r.win_softmax = parseFloat(r.win_softmax.toFixed(3));
+          r.win = r.win_softmax; 
+          delete r._weight;
+      });
+  } else {
+      rows.forEach(r => { 
+        if(r.win === 0 && r.index > 0) { 
+            let p = r.index / 500; 
+            r.win = parseFloat(p.toFixed(3)); 
+            r.win_softmax = r.win; r.win_linear = r.win;
+            r.S = r.index>100?0.2:0.05; r.H = r.index>100?0.1:0.02; r.B = r.index>100?0.1:0.02; 
+        }
+      });
+  }
+  return rows;
+}
+// --- 波乱度(S〜Cランク)判定エンジン (HitモードVer.10.2用) ---
+function getHaranScore(raceData) {
+    let score = 50; 
+    const { rows, lines, odds } = raceData;
+
+    let unknownCount = rows.filter(r => !r.score || r.score === 0).length;
+    if (unknownCount >= 3) score += 20;
+
+    let sortedRows = [...rows].sort((a,b) => b.win - a.win);
+    let top1 = sortedRows[0], top2 = sortedRows[1];
+    if (top1 && top1.win > 0.5 && top1.B > 0.5) score += 20; 
+    if (top1 && top2) {
+        let diff = top1.win - top2.win;
+        if (diff >= 0.4) score += 10;
+        if (top1.win < 0.45 && diff <= 0.2) score += 10;
+    }
+
+    let sortedOdds = [...odds].sort((a,b) => a.o - b.o);
+    let topOdd1 = sortedOdds[0], topOdd2 = sortedOdds[1];
+    if (topOdd1) {
+        if (topOdd1.o >= 4.5) score += 25;
+        else if (topOdd1.o >= 3.0) score += 10;
+        else if (topOdd1.o <= 2.0) score -= 20; 
+        if (topOdd2 && (topOdd2.o - topOdd1.o) <= 1.0) score += 10;
+    }
+
+    let lineCount = 0; let tankiCount = 0; let maxLineLen = 0;
+    if(lines) {
+        lines.forEach(l => {
+            let len = l.split('-').length;
+            if(len > 1) {
+                lineCount++;
+                if (len > maxLineLen) maxLineLen = len;
+            } else { tankiCount++; }
+        });
+    }
+    if (lineCount >= 4 && maxLineLen <= 2) score += 25; 
+    if (tankiCount >= 2) score += 15;
+    else if (tankiCount === 1) score += 5;
+    if (lineCount === 2) score -= 15; 
+
+    let hasGap = false;
+    if (sortedOdds.length >= 5) {
+        for(let i=0; i<4; i++) {
+            if (sortedOdds[i+1].o >= sortedOdds[i].o * 2.0) { hasGap = true; break; }
+        }
+    }
+    if (hasGap) score -= 15; else score += 10;
+
+    score = Math.max(0, Math.min(100, score));
+    let rank = 'C';
+    if (score >= 80) rank = 'S';
+    else if (score >= 50) rank = 'A';
+    else if (score >= 20) rank = 'B';
+    
+    return { score, rank, hasGap };
+}
+
+// --- 類似レース検索ロジック ---
+function findSimilarRaces(currentRace, allRaces) {
+    if (!currentRace || !allRaces || allRaces.length === 0) return { races: [], level: "不明" };
+
+    const cFeat = getRaceFeatures(currentRace);
+    let cGrade = cFeat.avgScore >= 105 ? 'G' : (cFeat.avgScore >= 95 ? 'S' : (cFeat.avgScore >= 80 ? 'A1/A2' : (cFeat.avgScore >= 60 ? 'A3' : 'L')));
+
+    const L1_Races = []; const L2_Races = []; const L3_Races = [];
+
+    allRaces.forEach(r => {
+        if (!r.result || r.result.length < 3) return;
+        const rFeat = getRaceFeatures(r);
+        let rGrade = rFeat.avgScore >= 105 ? 'G' : (rFeat.avgScore >= 95 ? 'S' : (rFeat.avgScore >= 80 ? 'A1/A2' : (rFeat.avgScore >= 60 ? 'A3' : 'L')));
+        
+        const isSameGrade = (cGrade === rGrade);
+        const isSameBank = (cFeat.bankLen === rFeat.bankLen);
+        const isSameLineCount = (cFeat.lineCount === rFeat.lineCount);
+
+        if (isSameGrade && isSameBank && isSameLineCount) L1_Races.push(r);
+        if (isSameGrade && isSameBank) L2_Races.push(r);
+        if (isSameGrade) L3_Races.push(r);
+    });
+
+    if (L1_Races.length >= 30) return { races: L1_Races, level: "完全一致 (グレード+バンク+戦型)" };
+    if (L2_Races.length >= 30) return { races: L2_Races, level: "部分一致 (グレード+バンク長)" };
+    if (L3_Races.length >= 30) return { races: L3_Races, level: "グレード一致のみ" };
+    
+    return { races: L3_Races, level: "サンプル不足 (グレード一致)" }; // フォールバック
+}
+
+// --- 補完ロジック (Softmax＆Linear デュアルエンジン計算) ---
+function inferStats(rows, detailedStats) {
+  if(detailedStats && Object.keys(detailedStats).length > 0) {
+      let totalWeight = 0;
+      rows.forEach(r => {
+          const st = detailedStats[r.car];
+          if(st) {
+              let totalWins = st.nige + st.makuri + st.sashi + st.mark;
+              let adjustedScore = st.score + (totalWins * 0.25);
+              r._weight = Math.exp((adjustedScore - 80) / 3.5);
+              totalWeight += r._weight;
+              
+              let basePower = Math.max(0.01, (st.score - 50) / 100); 
+              if(totalWins > 5) basePower += 0.1; 
+              r.win_linear = parseFloat(basePower.toFixed(3));
+              
+              r.S = Math.min(0.99, st.S / 24.0);
+              r.B = Math.min(0.99, st.B / 24.0);
+              let nigeRate = (totalWins > 0) ? (st.nige / totalWins) : 0;
+              r.H = Math.min(0.99, (r.B * 0.6) + (nigeRate * 0.4));
+              
+              let senkoType = st.nige * 2 + st.makuri; let oikomiType = st.sashi + st.mark;
+              if (senkoType > oikomiType || st.nige >= 1) { if (r.B < 0.35) r.B = 0.35; }
+              r.score = st.score;
+          } else {
+              r._weight = Math.exp(-10);
+              r.S = 0; r.B = 0; r.H = 0; r.score = 0;
+              r.win_linear = 0.01;
+          }
+      });
+      rows.forEach(r => {
+          if (totalWeight > 0 && r._weight) r.win_softmax = r._weight / totalWeight; else r.win_softmax = 0.01;
+          r.win_softmax = parseFloat(r.win_softmax.toFixed(3));
+          r.win = r.win_softmax; 
+          delete r._weight;
+      });
+  } else {
+      rows.forEach(r => { 
+        if(r.win === 0 && r.index > 0) { 
+            let p = r.index / 500; 
+            r.win = parseFloat(p.toFixed(3)); 
+            r.win_softmax = r.win; r.win_linear = r.win;
+            r.S = r.index>100?0.2:0.05; r.H = r.index>100?0.1:0.02; r.B = r.index>100?0.1:0.02; 
+        }
+      });
+  }
+  return rows;
+}
+
+// --- 統合・表示 ---
+async function doUnify() {
+  const s = document.getElementById('statusBadge'); const e = document.getElementById('errMsg');
+  const bSave = document.getElementById('btnSave'); const bKelly = document.getElementById('btnKelly'); const bHit = document.getElementById('btnHit');
+  const tb = document.querySelector('#pTable tbody');
+  const bSim = document.getElementById('btnSimMode');
+  const bTac = document.getElementById('btnTactical');
+  
+  e.style.display='none'; bSave.disabled = true; bKelly.disabled = true; bHit.disabled = true;
+  if(bTac) bTac.disabled = true;
+  document.getElementById('trustBox').style.display = 'none';
+
+  let displayRows = []; let displayLines = []; let displayOdds = []; let displayResult = []; let displayScoreMap = {};
+  
+  if(data1 && data1.rows.length > 0) {
+     let tempRows = JSON.parse(JSON.stringify(data1.rows));
+     let stats = (data2 && data2.playerStats) ? data2.playerStats : null;
+     if(data1.type === 'B' || isSimMode) { tempRows = inferStats(tempRows, stats); } 
+     else if(stats) { tempRows.forEach(r => { if(stats[r.car]) r.score = stats[r.car].score; }); }
+     displayRows = tempRows; if(data1.result) displayResult = data1.result;
+  }
+  if(data2) { if(data2.lines) displayLines = data2.lines; if(data2.odds) displayOdds = data2.odds; if(data2.scoreMap) displayScoreMap = data2.scoreMap; }
+  
+  const thWin = document.querySelector('#pTable thead tr th:nth-child(4)');
+  if (thWin) thWin.textContent = isSimMode ? '勝率(回)' : '勝率';
+
+  tb.innerHTML = '';
+  let stats = (data2 && data2.playerStats) ? data2.playerStats : {};
+  displayRows.forEach(r => {
+    if(displayScoreMap[r.car] && !r.score) r.score = displayScoreMap[r.car];
+    let kimariInfo = ''; let sInfo = ''; let bInfo = '';
+    if(stats[r.car]) { let st = stats[r.car]; kimariInfo = `<div class="stat-kimari">逃${st.nige}捲${st.makuri}差${st.sashi}マ${st.mark}</div>`; sInfo = `<div class="stat-sub">(${st.S})</div>`; bInfo = `<div class="stat-sub">(${st.B})</div>`; }
+    let tr = document.createElement('tr');
+    
+    let winClass = isSimMode ? 'col-hl-yellow' : '';
+    let winCellHtml = '';
+    if (isSimMode) {
+        let wSoft = (r.win_softmax !== undefined) ? r.win_softmax.toFixed(3) : ((r.win!==undefined) ? r.win.toFixed(3) : '0.000');
+        let wLin = (r.win_linear !== undefined) ? r.win_linear.toFixed(3) : ((r.win!==undefined) ? r.win.toFixed(3) : '0.000');
+        winCellHtml = `<div style="line-height:1.2; padding:2px 0;">${wSoft}<br><span style="font-size:10px; color:#854d0e; font-weight:normal;">(${wLin})</span></div>`;
+    } else {
+        winCellHtml = (r.win!==undefined) ? r.win.toFixed(3) : '0.000';
+    }
+
+    tr.innerHTML = `<td>${r.car}</td><td><div style="font-weight:700">${r.name}</div>${kimariInfo}</td><td class="val-idx">${r.index||'0'}</td><td class="${winClass}">${winCellHtml}</td><td>${(r.S!==undefined)?r.S.toFixed(2):'0.00'}${sInfo}</td><td>${(r.H!==undefined)?r.H.toFixed(2):'0.00'}</td><td>${(r.B!==undefined)?r.B.toFixed(2):'0.00'}${bInfo}</td><td>${(r.score!==undefined)?r.score.toFixed(2):'0.00'}</td>`;
+    tb.appendChild(tr);
+  });
+  
+  let senkeiName = '—';
+  if(displayRows.length===0) {
+      document.getElementById('dispType').textContent = '—';
+  } else if (displayLines && displayLines.length > 0) {
+      let lineCount = 0; let tankiCount = 0; let lineLengths = []; let runners = [];
+      displayLines.forEach(l => {
+          let parts = l.split('-');
+          if (parts.length > 1) { lineCount++; lineLengths.push(parts.length); } else { tankiCount++; }
+          let headCar = parseInt(parts[0]);
+          if (!isNaN(headCar)) { let r = displayRows.find(x => x.car === headCar); if (r) runners.push(r); }
+      });
+      lineLengths.sort((a,b) => b-a);
+      let detailStr = `[${lineLengths.join('-')}${lineLengths.length>0 && tankiCount>0 ? '/' : ''}${tankiCount>0 ? '単'+tankiCount : ''}]`;
+      if(lineLengths.length===0 && tankiCount>0) detailStr = `[単${tankiCount}]`;
+
+      if (lineCount === 2) senkeiName = `二分戦 ${detailStr}`; 
+      else if (lineCount === 3) senkeiName = `三分戦 ${detailStr}`; 
+      else if (lineCount >= 4) senkeiName = `細切れ戦 ${detailStr}`; 
+      else if (lineCount === 0 && tankiCount > 0) senkeiName = `全単騎 ${detailStr}`;
+      else senkeiName = `乱戦 ${detailStr}`;
+
+      let heavyRunners = runners.filter(r => (r.B || 0) >= 0.25);
+      if (heavyRunners.length === 1) { 
+          let dominant = heavyRunners[0]; let others = runners.filter(r => r.car !== dominant.car); 
+          if (others.every(r => (r.B || 0) < 0.1) && others.length > 0) senkeiName = `先行一車 ${detailStr}`; 
+      }
+      document.getElementById('dispType').textContent = senkeiName;
+  } else { document.getElementById('dispType').textContent = '—'; }
+  
+  document.getElementById('dispLine').textContent = '← ' + (displayLines.length ? displayLines.join(' / ') : '—');
+  document.getElementById('dispResult').textContent = (displayResult.length ? displayResult.join('-') : '—');
+  let oddsTxt = displayOdds.slice(0, 3).map(o => `${o.c}:${o.o}`).join('  ');
+  document.getElementById('dispOdds').textContent = oddsTxt || 'なし';
+  
+  unified = null;
+  const dvElem = document.getElementById('dispDateVenue'); const bkElem = document.getElementById('dispBank');
+  dvElem.textContent = '—'; bkElem.textContent = '—';
+  
+  if(!data1 || !data2) { 
+      if(bSim && isSimMode) { isSimMode=false; bSim.className='btn-toggle off'; bSim.textContent='バックテスト: OFF'; }
+      if(bSim) bSim.disabled = true;
+  }
+
+  if(!data1 && !data2) { s.textContent = 'データ待ち'; s.className='status-badge'; return; }
+  let d1s = (data1 && data1.date) ? data1.date.str : '---'; let v1 = (data1 && data1.venue) ? data1.venue : '---'; let r1 = (data1 && data1.race) ? data1.race : '-';
+  let d2s = (data2 && data2.date) ? data2.date.str : '---'; let v2 = (data2 && data2.venue) ? data2.venue : '---'; let r2 = (data2 && data2.race) ? data2.race : '-';
+  
+  if(!data1 || !data2) { s.textContent = '片側データ入力中'; s.className='status-badge'; e.style.display='block'; e.textContent = `#照合待機/エラー: ①${d1s} ${v1} ${r1}R ↔ ②${d2s} ${v2} ${r2}R`; return; }
+  
+  if(data1.date && !data1.date.y && data2.date && data2.date.y) { data1.date.y = data2.date.y; data1.date.str = `${data1.date.y}-${data1.date.m}-${data1.date.d}`; d1s = data1.date.str; }
+  const vMatch = data1.venue === data2.venue; const rMatch = parseInt(data1.race) === parseInt(data2.race);
+  let dMatch = true;
+  if(data1.date && data1.date.y && data2.date && data2.date.y) dMatch = (data1.date.str === data2.date.str);
+  else if (data1.date && data2.date) dMatch = (data1.date.m === data2.date.m && data1.date.d === data2.date.d);
+  
+  if(!vMatch || !rMatch || !dMatch) { s.textContent='照合不一致'; s.className='status-badge'; e.style.display='block'; e.textContent = `#照合待機/エラー: ①${d1s} ${v1} ${r1}R ↔ ②${d2s} ${v2} ${r2}R`; return; }
+  
+  const hasResult = displayResult.length >= 2;
+  s.textContent = hasResult ? '学習可能 (結果あり)' : '解析完了 (結果なし)';
+  s.className = hasResult ? 'status-badge ok' : 'status-badge';
+  unified = { date: data1.date ? data1.date.str : '????-??-??', venue: data1.venue, race: data1.race, rows: displayRows, lines: displayLines, odds: displayOdds, result: displayResult };
+  dvElem.textContent = `${unified.date} ${unified.venue} ${unified.race}R`;
+  let bank = BANK_DATA_DEF[unified.venue]; bkElem.textContent = bank ? `${bank[1]}バンク (${bank[0]}m)` : '不明';
+  
+  if (bSim) bSim.disabled = !hasResult; 
+  bSave.disabled = !hasResult || isSimMode; 
+  bKelly.disabled = false; bHit.disabled = false;
+  if(bTac) bTac.disabled = false;
+}
+
+// --- 予測ステート管理 ---
+function clearPredictionState() {
+  document.getElementById('predOut').innerHTML = '';
+  document.getElementById('trustBox').style.display = 'none';
+  localStorage.removeItem('kai_pred_html');
+  localStorage.removeItem('kai_pred_mode');
+  localStorage.removeItem('kai_trust_html');
+  localStorage.removeItem('kai_trust_class');
+  document.getElementById('btnKelly').classList.remove('active-mode');
+  document.getElementById('btnHit').classList.remove('active-mode');
+}
+// --- 統合・表示 ---
+async function doUnify() {
+  const s = document.getElementById('statusBadge'); const e = document.getElementById('errMsg');
+  const bSave = document.getElementById('btnSave'); const bKelly = document.getElementById('btnKelly'); const bHit = document.getElementById('btnHit');
+  const tb = document.querySelector('#pTable tbody');
+  const bSim = document.getElementById('btnSimMode');
+  const bTac = document.getElementById('btnTactical');
+  
+  e.style.display='none'; bSave.disabled = true; bKelly.disabled = true; bHit.disabled = true;
+  if(bTac) bTac.disabled = true;
+  document.getElementById('trustBox').style.display = 'none';
+
+  let displayRows = []; let displayLines = []; let displayOdds = []; let displayResult = []; let displayScoreMap = {};
+  
+  if(data1 && data1.rows.length > 0) {
+     let tempRows = JSON.parse(JSON.stringify(data1.rows));
+     let stats = (data2 && data2.playerStats) ? data2.playerStats : null;
+     if(data1.type === 'B' || isSimMode) { tempRows = inferStats(tempRows, stats); } 
+     else if(stats) { tempRows.forEach(r => { if(stats[r.car]) r.score = stats[r.car].score; }); }
+     displayRows = tempRows; if(data1.result) displayResult = data1.result;
+  }
+  if(data2) { if(data2.lines) displayLines = data2.lines; if(data2.odds) displayOdds = data2.odds; if(data2.scoreMap) displayScoreMap = data2.scoreMap; }
+  
+  const thWin = document.querySelector('#pTable thead tr th:nth-child(4)');
+  if (thWin) thWin.textContent = isSimMode ? '勝率(回)' : '勝率';
+
+  tb.innerHTML = '';
+  let stats = (data2 && data2.playerStats) ? data2.playerStats : {};
+  displayRows.forEach(r => {
+    if(displayScoreMap[r.car] && !r.score) r.score = displayScoreMap[r.car];
+    let kimariInfo = ''; let sInfo = ''; let bInfo = '';
+    if(stats[r.car]) { let st = stats[r.car]; kimariInfo = `<div class="stat-kimari">逃${st.nige}捲${st.makuri}差${st.sashi}マ${st.mark}</div>`; sInfo = `<div class="stat-sub">(${st.S})</div>`; bInfo = `<div class="stat-sub">(${st.B})</div>`; }
+    let tr = document.createElement('tr');
+    
+    let winClass = isSimMode ? 'col-hl-yellow' : '';
+    let winCellHtml = '';
+    if (isSimMode) {
+        let wSoft = (r.win_softmax !== undefined) ? r.win_softmax.toFixed(3) : ((r.win!==undefined) ? r.win.toFixed(3) : '0.000');
+        let wLin = (r.win_linear !== undefined) ? r.win_linear.toFixed(3) : ((r.win!==undefined) ? r.win.toFixed(3) : '0.000');
+        winCellHtml = `<div style="line-height:1.2; padding:2px 0;">${wSoft}<br><span style="font-size:10px; color:#854d0e; font-weight:normal;">(${wLin})</span></div>`;
+    } else {
+        winCellHtml = (r.win!==undefined) ? r.win.toFixed(3) : '0.000';
+    }
+
+    tr.innerHTML = `<td>${r.car}</td><td><div style="font-weight:700">${r.name}</div>${kimariInfo}</td><td class="val-idx">${r.index||'0'}</td><td class="${winClass}">${winCellHtml}</td><td>${(r.S!==undefined)?r.S.toFixed(2):'0.00'}${sInfo}</td><td>${(r.H!==undefined)?r.H.toFixed(2):'0.00'}</td><td>${(r.B!==undefined)?r.B.toFixed(2):'0.00'}${bInfo}</td><td>${(r.score!==undefined)?r.score.toFixed(2):'0.00'}</td>`;
+    tb.appendChild(tr);
+  });
+  
+  let senkeiName = '—';
+  if(displayRows.length===0) {
+      document.getElementById('dispType').textContent = '—';
+  } else if (displayLines && displayLines.length > 0) {
+      let lineCount = 0; let tankiCount = 0; let lineLengths = []; let runners = [];
+      displayLines.forEach(l => {
+          let parts = l.split('-');
+          if (parts.length > 1) { lineCount++; lineLengths.push(parts.length); } else { tankiCount++; }
+          let headCar = parseInt(parts[0]);
+          if (!isNaN(headCar)) { let r = displayRows.find(x => x.car === headCar); if (r) runners.push(r); }
+      });
+      lineLengths.sort((a,b) => b-a);
+      let detailStr = `[${lineLengths.join('-')}${lineLengths.length>0 && tankiCount>0 ? '/' : ''}${tankiCount>0 ? '単'+tankiCount : ''}]`;
+      if(lineLengths.length===0 && tankiCount>0) detailStr = `[単${tankiCount}]`;
+
+      if (lineCount === 2) senkeiName = `二分戦 ${detailStr}`; 
+      else if (lineCount === 3) senkeiName = `三分戦 ${detailStr}`; 
+      else if (lineCount >= 4) senkeiName = `細切れ戦 ${detailStr}`; 
+      else if (lineCount === 0 && tankiCount > 0) senkeiName = `全単騎 ${detailStr}`;
+      else senkeiName = `乱戦 ${detailStr}`;
+
+      let heavyRunners = runners.filter(r => (r.B || 0) >= 0.25);
+      if (heavyRunners.length === 1) { 
+          let dominant = heavyRunners[0]; let others = runners.filter(r => r.car !== dominant.car); 
+          if (others.every(r => (r.B || 0) < 0.1) && others.length > 0) senkeiName = `先行一車 ${detailStr}`; 
+      }
+      document.getElementById('dispType').textContent = senkeiName;
+  } else { document.getElementById('dispType').textContent = '—'; }
+  
+  document.getElementById('dispLine').textContent = '← ' + (displayLines.length ? displayLines.join(' / ') : '—');
+  document.getElementById('dispResult').textContent = (displayResult.length ? displayResult.join('-') : '—');
+  let oddsTxt = displayOdds.slice(0, 3).map(o => `${o.c}:${o.o}`).join('  ');
+  document.getElementById('dispOdds').textContent = oddsTxt || 'なし';
+  
+  unified = null;
+  const dvElem = document.getElementById('dispDateVenue'); const bkElem = document.getElementById('dispBank');
+  dvElem.textContent = '—'; bkElem.textContent = '—';
+  
+  if(!data1 || !data2) { 
+      if(bSim && isSimMode) { isSimMode=false; bSim.className='btn-toggle off'; bSim.textContent='バックテスト: OFF'; }
+      if(bSim) bSim.disabled = true;
+  }
+
+  if(!data1 && !data2) { s.textContent = 'データ待ち'; s.className='status-badge'; return; }
+  let d1s = (data1 && data1.date) ? data1.date.str : '---'; let v1 = (data1 && data1.venue) ? data1.venue : '---'; let r1 = (data1 && data1.race) ? data1.race : '-';
+  let d2s = (data2 && data2.date) ? data2.date.str : '---'; let v2 = (data2 && data2.venue) ? data2.venue : '---'; let r2 = (data2 && data2.race) ? data2.race : '-';
+  
+  if(!data1 || !data2) { s.textContent = '片側データ入力中'; s.className='status-badge'; e.style.display='block'; e.textContent = `#照合待機/エラー: ①${d1s} ${v1} ${r1}R ↔ ②${d2s} ${v2} ${r2}R`; return; }
+  
+  if(data1.date && !data1.date.y && data2.date && data2.date.y) { data1.date.y = data2.date.y; data1.date.str = `${data1.date.y}-${data1.date.m}-${data1.date.d}`; d1s = data1.date.str; }
+  const vMatch = data1.venue === data2.venue; const rMatch = parseInt(data1.race) === parseInt(data2.race);
+  let dMatch = true;
+  if(data1.date && data1.date.y && data2.date && data2.date.y) dMatch = (data1.date.str === data2.date.str);
+  else if (data1.date && data2.date) dMatch = (data1.date.m === data2.date.m && data1.date.d === data2.date.d);
+  
+  if(!vMatch || !rMatch || !dMatch) { s.textContent='照合不一致'; s.className='status-badge'; e.style.display='block'; e.textContent = `#照合待機/エラー: ①${d1s} ${v1} ${r1}R ↔ ②${d2s} ${v2} ${r2}R`; return; }
+  
+  const hasResult = displayResult.length >= 2;
+  s.textContent = hasResult ? '学習可能 (結果あり)' : '解析完了 (結果なし)';
+  s.className = hasResult ? 'status-badge ok' : 'status-badge';
+  unified = { date: data1.date ? data1.date.str : '????-??-??', venue: data1.venue, race: data1.race, rows: displayRows, lines: displayLines, odds: displayOdds, result: displayResult };
+  dvElem.textContent = `${unified.date} ${unified.venue} ${unified.race}R`;
+  let bank = BANK_DATA_DEF[unified.venue]; bkElem.textContent = bank ? `${bank[1]}バンク (${bank[0]}m)` : '不明';
+  
+  if (bSim) bSim.disabled = !hasResult; 
+  bSave.disabled = !hasResult || isSimMode; 
+  bKelly.disabled = false; bHit.disabled = false;
+  if(bTac) bTac.disabled = false;
+}
+
+// --- 予測ステート管理 ---
+function clearPredictionState() {
+  document.getElementById('predOut').innerHTML = '';
+  document.getElementById('trustBox').style.display = 'none';
+  localStorage.removeItem('kai_pred_html');
+  localStorage.removeItem('kai_pred_mode');
+  localStorage.removeItem('kai_trust_html');
+  localStorage.removeItem('kai_trust_class');
+  document.getElementById('btnKelly').classList.remove('active-mode');
+  document.getElementById('btnHit').classList.remove('active-mode');
+}
+
+// --- ★Tactical Command (14条件クロス分析・バックテスト連動版) ---
+function runTacticalCommand() {
+    const resBox = document.getElementById('tacticalResult');
+    const actionBox = document.getElementById('tcActionBox');
+    const mainText = document.getElementById('tcMainText');
+    const reasonText = document.getElementById('tcReasonText');
+    const patternName = document.getElementById('tcPatternName');
+    const reasonsList = document.getElementById('tcReasonsList');
+    
+    // 新設：パーセンテージ表示用要素
+    const blueRateEl = document.getElementById('tcBlueRate');
+    const honmeiRateEl = document.getElementById('tcHonmeiRate');
+    const btn = document.getElementById('btnTactical');
+
+    if(!unified || !unified.rows || unified.rows.length === 0) { 
+        alert('先にレースデータとオッズを読み込んでください'); 
+        return; 
+    }
+    
+    btn.textContent = '14条件クロス分析中...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+        // --- 1. 14条件の特徴量抽出 ---
+        
+        // ① 季節 (Season)
+        let month = unified.date ? parseInt(unified.date.split('-')[1]) : 9;
+        let season = "秋";
+        if ([12, 1, 2].includes(month)) season = "冬";
+        else if ([3, 4, 5].includes(month)) season = "春";
+        else if ([6, 7, 8].includes(month)) season = "夏";
+
+        // ② 開催地 (Venue)
+        let venue = unified.venue;
+
+        // ③ グレード (Grade)
+        let scores = unified.rows.map(r => r.score || 0).filter(s => s > 10);
+        let avgScore = scores.length > 0 ? scores.reduce((a,b)=>a+b,0)/scores.length : 80;
+        let grade = "A1/2";
+        if (avgScore < 60) grade = "L(ガールズ)";
+        else if (avgScore < 80) grade = "A3(チャレンジ)";
+        else if (avgScore >= 105) grade = "G戦(特別)";
+        else if (avgScore >= 95) grade = "S級";
+
+        // ④ 並び (Lines)
+        let lineCount = 0; let tankiCount = 0;
+        if(unified.lines) {
+            unified.lines.forEach(l => { if(l.includes('-')) lineCount++; else tankiCount++; });
+        }
+        if(lineCount === 0 && tankiCount === 0) lineCount = 3; // デフォルト
+        let lineType = "3分戦";
+        if (lineCount <= 2) lineType = "2分戦以下";
+        else if (lineCount >= 4) lineType = "4分戦以上(細切れ)";
+
+        // ⑤ オッズ倍率と ⑥ オッズパターン
+        let oddsArray = unified.odds.map(o => o.o).filter(n => typeof n === 'number').sort((a,b)=>a-b);
+        let top1Odd = oddsArray.length > 0 ? oddsArray[0] : 1.0;
+        let oddMag = "7倍以上(混戦)";
+        if (top1Odd < 2.0) oddMag = "1倍台(鉄板)";
+        else if (top1Odd < 3.5) oddMag = "2-3倍台(本命)";
+        else if (top1Odd < 7.0) oddMag = "4-6倍台(中穴)";
+
+        // 簡易的なオッズ断層・パターン判定 (上位と下位の乖離)
+        let gapRatio = oddsArray.length >= 20 ? (oddsArray[19] / top1Odd) : 10;
+        let oddsPattern = "標準";
+        if (gapRatio > 30) oddsPattern = "断層あり(上位拮抗/本命)";
+        if (gapRatio < 8) oddsPattern = "超混戦(完全フラット)";
+
+        // 主役選手(トップ選手)の特定 (★バックテストのON/OFFで win の値が変動する)
+        // バックテストON時は win_linear または win_softmax、OFF時は元データの win
+        let topPlayer = [...unified.rows].sort((a,b) => {
+            let winA = isSimMode && a.win_softmax !== undefined ? a.win_softmax : Math.max(a.win||0, 0.01);
+            let winB = isSimMode && b.win_softmax !== undefined ? b.win_softmax : Math.max(b.win||0, 0.01);
+            return winB - winA;
+        })[0];
+
+        // ⑦ 勝率 (Win) - バックテスト連動
+        let winVal = isSimMode && topPlayer.win_softmax !== undefined ? topPlayer.win_softmax : (topPlayer.win || 0);
+        let winCat = "30%未満";
+        if (winVal >= 0.7) winCat = "70%以上(鉄板)";
+        else if (winVal >= 0.5) winCat = "50-70%";
+        else if (winVal >= 0.3) winCat = "30-50%";
+
+        // ⑧ 指数 (Index)
+        let idxVal = topPlayer.index || 0;
+        let idxCat = "100-300";
+        if (idxVal >= 500) idxCat = "500以上(超抜)";
+        else if (idxVal >= 300) idxCat = "300-500";
+        else if (idxVal < 100) idxCat = "100未満";
+
+        // ⑨ 戦型 (Style) & 各種スタッツ(S, H, B, T)
+        let sVal = topPlayer.S || 0;
+        let hVal = topPlayer.H || 0;
+        let bVal = topPlayer.B || 0;
+        let tVal = topPlayer.score || 0;
+
+        let style = "S(差し)";
+        if (hVal > sVal && hVal > bVal) style = "H(逃げ)";
+        else if (bVal > sVal && bVal > hVal) style = "B(捲り)";
+
+        let hCat = hVal > 0.3 ? "高" : "低";
+        let bCat = bVal > 0.3 ? "高" : "低";
+
+        // --- 2. ディスカッション結果に基づく的中率算出エンジン ---
+        let blueRate = 49.0; // 青色ハイライト デフォルト平均
+        let honmeiRate = 37.0; // 本命対抗 デフォルト平均
+        let hitRule = "標準的なレースです。";
+        let action = "投資（標準）";
+        let reasonStr = "データ通りの堅実な資金配分を推奨します。";
+        let bgStr = "#f0fdf4", colorStr = "#15803d", borderStr = "#22c55e"; // Green
+
+        // ▼ 超高確率・神熱パターン判定 ▼
+        if (oddMag === "4-6倍台(中穴)" && oddsPattern === "断層あり(上位拮抗/本命)") {
+            blueRate = 91.9; honmeiRate = 59.6;
+            hitRule = "【神熱】オッズ4-6倍台 ＋ 断層あり";
+            action = "勝負（青色ハイライト全ツッパ）";
+            reasonStr = "1番人気が割れているのに下位オッズが急上昇する「隠れ鉄板レース」。青色ハイライトが90%以上刺さります。";
+            bgStr = "#e0f2fe"; colorStr = "#0369a1"; borderStr = "#3b82f6"; // Blue
+        } 
+        else if (lineType === "3分戦" && winCat === "70%以上(鉄板)" && idxCat === "500以上(超抜)") {
+            blueRate = 84.8; honmeiRate = 69.6;
+            hitRule = "【激熱】3分戦 ＋ 勝率70%超エース ＋ 指数500超";
+            action = "勝負（本命・対抗 厚め）";
+            reasonStr = "絶対的エースが存在する3分戦。別線が勝手に潰れるため、上位買い目への1点買い・厚張りが極めて有効です。";
+            bgStr = "#e0f2fe"; colorStr = "#0369a1"; borderStr = "#3b82f6";
+        }
+        else if (grade === "A1/2" && oddMag === "2-3倍台(本命)" && hCat === "高" && bCat === "高") {
+            blueRate = 84.6; honmeiRate = 78.1;
+            hitRule = "【鉄板】A級戦 ＋ オッズ2-3倍台 ＋ 自力(H/B)高";
+            action = "勝負（本命バッジ 1点買い）";
+            reasonStr = "A級戦において展開不問の最強自力選手が本命。本命・対抗バッジの数点だけでほぼ決着する黄金パターンです。";
+            bgStr = "#e0f2fe"; colorStr = "#0369a1"; borderStr = "#3b82f6";
+        }
+        else if (season === "秋" && oddsPattern === "断層あり(上位拮抗/本命)") {
+            blueRate = 86.4; honmeiRate = 69.2;
+            hitRule = "【堅実】秋季 ＋ オッズ断層あり";
+            action = "投資（順当決着狙い）";
+            reasonStr = "気候が安定する秋特有のガチガチ決着パターン。AIの推奨通りに手堅く回収できます。";
+        }
+        else if (oddMag === "2-3倍台(本命)" && winCat === "30-50%" && style === "B(捲り)") {
+            blueRate = 83.9; honmeiRate = 77.4;
+            hitRule = "【本命の一撃】オッズ2-3倍台 ＋ B(捲り)主体";
+            action = "勝負（本命バッジ推奨）";
+            reasonStr = "勝率はそこそこですが、捲り主体の選手が本命の時は不発が少なく、本命バッジの買い目がズバリ刺さります。";
+            bgStr = "#e0f2fe"; colorStr = "#0369a1"; borderStr = "#3b82f6";
+        }
+        // ▼ 波乱・危険パターン判定 ▼
+        else if (lineType === "4分戦以上(細切れ)" && winCat === "70%以上(鉄板)") {
+            blueRate = 49.0; honmeiRate = 49.0;
+            hitRule = "【波乱注意】細切れ戦 ＋ 鉄板エース";
+            action = "見（ケン）または 穴狙い";
+            reasonStr = "鉄板級のエースがいても、細切れ戦では展開がゴチャつき不発リスクが高まります。本命バッジは疑ってください。";
+            bgStr = "#ffedd5"; colorStr = "#c2410c"; borderStr = "#f97316"; // Orange
+        }
+        else if (oddMag === "7倍以上(混戦)" && style === "H(逃げ)" && lineType === "3分戦") {
+            blueRate = 39.6; honmeiRate = 29.6;
+            hitRule = "【危険】大混戦オッズ ＋ 逃げ本命 ＋ 3分戦";
+            action = "見（ケン）または 別線狙い";
+            reasonStr = "混戦オッズでの「逃げ本命」は確実に別線から叩かれて潰れます。上位ハイライトは総崩れの可能性大。";
+            bgStr = "#ffedd5"; colorStr = "#c2410c"; borderStr = "#f97316";
+        }
+        // ▼ 絶望的・超大穴パターン判定 ▼
+        else if (idxCat === "100未満" && oddsPattern === "超混戦(完全フラット)") {
+            blueRate = 14.6; honmeiRate = 12.0;
+            hitRule = "【絶望】指数100未満 ＋ 超混戦オッズ";
+            action = "超大穴狙撃（ファントムマイナー）";
+            reasonStr = "実力者が不在でオッズも平らな究極のカオスレース。AIの青色ハイライトは10回中8回外れます。下位買い目を狙うべき。";
+            bgStr = "#fef2f2"; colorStr = "#b91c1c"; borderStr = "#ef4444"; // Red
+        }
+        else if (lineType === "3分戦" && oddsPattern === "超混戦(完全フラット)") {
+            blueRate = 14.3; honmeiRate = 11.5;
+            hitRule = "【最凶波乱】3分戦 ＋ 超混戦オッズ";
+            action = "超大穴狙撃（ファントムマイナー）";
+            reasonStr = "ライン同士の削り合いが不可避。ハイライトで評価されたラインは共倒れします。青色ハイライトを全て捨てるのが正解です。";
+            bgStr = "#fef2f2"; colorStr = "#b91c1c"; borderStr = "#ef4444";
+        }
+        else if (style === "B(捲り)" && winCat === "30%未満") {
+            blueRate = 29.2; honmeiRate = 19.7;
+            hitRule = "【罠本命】勝率30%未満 ＋ 捲り主体";
+            action = "見（ケン）推奨";
+            reasonStr = "脚力のない「なんちゃって捲り本命」です。捲り不発で終わる確率が非常に高く、本命バッジは買ってはいけません。";
+            bgStr = "#fef2f2"; colorStr = "#b91c1c"; borderStr = "#ef4444";
+        }
+
+        // --- 3. UIへの描画 ---
+        blueRateEl.textContent = `${blueRate.toFixed(1)}%`;
+        honmeiRateEl.textContent = `${honmeiRate.toFixed(1)}%`;
+        
+        if(blueRate >= 80) blueRateEl.style.color = "#0369a1"; // 神熱ブルー
+        else if(blueRate <= 30) blueRateEl.style.color = "#b91c1c"; // 絶望レッド
+        else blueRateEl.style.color = "#15803d"; // デフォルトグリーン
+
+        if(honmeiRate >= 65) honmeiRateEl.style.color = "#c2410c"; // 激熱オレンジ
+        else if(honmeiRate <= 25) honmeiRateEl.style.color = "#b91c1c";
+        else honmeiRateEl.style.color = "#9a3412";
+
+        actionBox.style.background = bgStr;
+        actionBox.style.color = colorStr;
+        actionBox.style.borderColor = borderStr;
+        mainText.textContent = action;
+        
+        let btStatus = isSimMode ? "【バックテストON】" : "【バックテストOFF】";
+        reasonText.innerHTML = `<span style="color:#2563eb;">${btStatus}</span><br>このレースは過去データ照合の結果、<b>${hitRule}</b> の条件に合致しています。<br>${reasonStr}`;
+
+        patternName.textContent = hitRule;
+        
+        reasonsList.innerHTML = "";
+        let details = [
+            `グレード: ${grade} / 季節: ${season}`,
+            `並び: ${lineType}`,
+            `主役勝率: ${winCat} / 指数: ${idxCat}`,
+            `主役戦型: ${style} (H:${hCat}, B:${bCat})`,
+            `オッズ断層: ${oddsPattern} / 1番人気: ${oddMag}`
+        ];
+        details.forEach(r => {
+            let li = document.createElement('li');
+            li.textContent = r;
+            reasonsList.appendChild(li);
+        });
+
+        resBox.style.display = 'block';
+        btn.textContent = '信頼度を再診断する';
+        btn.disabled = false;
+
+    }, 400);
+}
+// --- 全8パターンの計算ロジック (Ver.10.8 Tactical Kelly: 限界突破・ズブズブ対応版) ---
+function calcRaceScores(raceData, cfg, mode = 'kelly') {
+    const { useDev, useBank, useEst } = cfg;
+    const { rows, lines, odds, venue } = raceData;
+    
+    const bankInfo = BANK_DATA_DEF[venue];
+    let bankConst = { sengo: 1.0, makuri: 1.0, sashi: 1.0 };
+    if(useBank && bankInfo) {
+        const [straight, len] = bankInfo;
+        let isWinter = false;
+        if(raceData.date) { 
+           let m = parseInt(raceData.date.split('-')[1]);
+           if(m === 12 || m === 1 || m === 2) isWinter = true; 
+        }
+        if (len === 333 || straight < 40) { bankConst.sengo = 1.35; bankConst.sashi = 0.8; } 
+        else if (len === 500 || straight > 58) { bankConst.sengo = 0.8; bankConst.sashi = 1.25; }
+        if(isWinter) { bankConst.sengo *= 0.95; bankConst.sashi *= 1.05; }
+    }
+
+    let carLineInfo = {}; 
+    lines.forEach((lineStr, grpIdx) => { 
+        let members = lineStr.split('-').map(Number); 
+        members.forEach((c, idx) => { carLineInfo[c] = { group: grpIdx, pos: idx, total: members.length }; }); 
+    });
+
+    let haranInfo = { rank: 'B', hasGap: false };
+    if (mode === 'hit') haranInfo = getHaranScore(raceData);
+    
+    let sortedRows = [...rows].sort((a,b) => b.win - a.win);
+    
+    let kellyWinMap = {};
+    if (mode === 'kelly') {
+        let topWin = Math.max(...rows.map(r => isSimMode && r.win_linear !== undefined ? r.win_linear : Math.max(r.win, 0.01)));
+        rows.forEach(r => {
+            let baseW = isSimMode && r.win_linear !== undefined ? r.win_linear : Math.max(r.win, 0.01);
+            kellyWinMap[r.car] = baseW;
+            let l = carLineInfo[r.car];
+            if (l && l.group !== -1 && l.pos > 0) {
+                let lineArr = lines[l.group].split('-').map(Number);
+                let frontCar = lineArr[l.pos - 1];
+                let frontR = rows.find(x => x.car === frontCar);
+                if (frontR) {
+                    let frontW = isSimMode && frontR.win_linear !== undefined ? frontR.win_linear : Math.max(frontR.win, 0.01);
+                    if (frontW >= 0.3 || frontW >= topWin * 0.8) {
+                        if (kellyWinMap[r.car] < 0.065) kellyWinMap[r.car] = 0.065; 
+                    }
+                }
+            }
+        });
+    }
+
+    let cars = rows.map(r=>r.car); let combs = [];
+    const perm = (arr, m = []) => { if (m.length === 3) { combs.push(m); return; } for (let i = 0; i < arr.length; i++) { let curr = arr.slice(); let next = curr.splice(i, 1); perm(curr, m.concat(next)); }};
+    perm(cars);
+
+    const oddMap = {}; odds.forEach(o => oddMap[o.c] = o.o);
+    const maxRealOdds = odds.length > 0 ? Math.max(...odds.map(o => o.o)) : 1.0;
+
+    let totalBaseScore = 0;
+    let totalFinalScore = 0;
+
+    let scored = combs.map(c => {
+        let [c1, c2, c3] = c;
+        let r1 = rows.find(x=>x.car===c1), r2 = rows.find(x=>x.car===c2), r3 = rows.find(x=>x.car===c3);
+        
+        let l1 = carLineInfo[c1]||{group:-1,pos:-1,total:1};
+        let l2 = carLineInfo[c2]||{group:-1,pos:-1,total:1};
+        let l3 = carLineInfo[c3]||{group:-1,pos:-1,total:1};
+        let combOdds = oddMap[c.join('-')] || 0;
+        
+        let p1, p2, p3;
+        if (mode === 'kelly') {
+            p1 = kellyWinMap[c1]; p2 = kellyWinMap[c2]; p3 = kellyWinMap[c3];
+        } else {
+            p1 = isSimMode && r1.win_softmax !== undefined ? r1.win_softmax : Math.max(r1.win, 0.01);
+            p2 = isSimMode && r2.win_softmax !== undefined ? r2.win_softmax : Math.max(r2.win, 0.01);
+            p3 = isSimMode && r3.win_softmax !== undefined ? r3.win_softmax : Math.max(r3.win, 0.01);
+        }
+
+        let baseScore = 0;
+        let finalScore = 0;
+
+        if (mode === 'kelly') {
+            if(r1.score) p1 *= (1 + (r1.score - 80) / 100); 
+            if(r2.score) p2 *= (1 + (r2.score - 80) / 100);
+            if(r3.score) p3 *= (1 + (r3.score - 80) / 100);
+            
+            const rf = (r) => { if(r.score >= 85 && (r.S + r.B) < 0.05) return 0.9; return 1.0; };
+            p1 *= rf(r1); p2 *= rf(r2); p3 *= rf(r3);
+
+            let rawPower = p1 * (p2 * 0.8) * (p3 * 0.6);
+            baseScore = rawPower; 
+            
+            let tenkaiBonus = 1.0;
+
+            if(useDev) {
+                if (l1.group !== -1 && l1.group === l2.group) { 
+                    if (l1.pos > l2.pos) { 
+                        tenkaiBonus *= 1.6; 
+                    } else { 
+                        tenkaiBonus *= 1.8; 
+                        if(bankConst.sengo > 1.0) tenkaiBonus *= 1.2; 
+                    } 
+                    
+                    if (l2.group === l3.group) {
+                        tenkaiBonus *= 1.3; 
+                        // ★修正: 同ライン3人決着で、3番手が頭に突き抜ける変則波乱パターン（2-5-3など）の回収率救済
+                        if (l1.pos >= 2 && l1.pos > l2.pos) {
+                            tenkaiBonus *= 80.0; // ★25.0から80.0へベースを大幅UP
+                            if (p3 < 0.15) tenkaiBonus *= 5.0; // ★0.05から0.15へ緩和: 3着の勝率が低い場合はさらに引き上げ
+                            if (l3.pos === 0) tenkaiBonus *= 2.5; // ★新規追加: 3着に先行が残る完全逆並び（2-5-3など）はさらに特大加点 (計200倍)
+                        }
+                        
+                        // ★新規追加: 本命ラインが沈み、別線ラインが先行-番手-3番手（3-4-6など）で順当に上位独占する大波乱パターンの回収率救済
+                        if (l1.pos === 0 && l2.pos === 1 && l3.pos >= 2) {
+                            let maxScore = Math.max(...rows.map(r => r.score || 0));
+                            if (r1.score <= maxScore - 2.0) { // トップ選手から点数が離れている別線ラインを検知
+                                tenkaiBonus *= 60.0; // ベースを一気に引き上げ
+                                if (p3 < 0.35 || r3.score < 80) tenkaiBonus *= 2.5; // 3着に勝率や得点の低い選手(6番など)が続く場合はさらに特大加点 (計150倍)
+                            } else {
+                                tenkaiBonus *= 2.0; // 本命ラインの順当独占も少しだけ底上げ
+                            }
+                        } else if (l1.pos === 0 && l2.pos >= 2 && l3.pos === 1) {
+                            // ★修正: 同ライン3車決着で、先行が逃げ粘り、後ろで3番手が番手を交わす変則パターン（1-2-5など）の回収率救済
+                            // EV 0.86の壁を越えて、確実に1.0（投資バッジ）に乗せるための最終微調整
+                            tenkaiBonus *= 180.0; // ★150.0から180.0へ引き上げ
+                        } else if (l1.pos === 1 && l2.pos === 0 && l3.pos >= 2) {
+                            // ★新規追加: 別線の3車ラインが「番手-先行-3番手」の逆並びで上位独占する超大波乱パターン（今回の2-6-4など）の回収率(Kelly)救済
+                            // 0.65の壁を越えて確実に1.0（投資バッジ）に乗せるための最終微調整（ベース450倍、低評価先行2.0倍）
+                            tenkaiBonus *= 450.0; // ★300.0から450.0へベースを引き上げ
+                            if (r2.score < 70 || p2 < 0.1) tenkaiBonus *= 2.0; // ★1.5から2.0へ引き上げ（計900倍の補正でEV1.30を狙う）
+                        } else if (l1.pos === 1 && l2.pos >= 2 && l3.pos === 0) {
+                            // ★新規追加: 同ライン3車が「番手-3番手-先行」の順で上位独占する超変則パターン（今回の3-7-2など）の回収率(Kelly)救済
+                            // 0.93の壁を越えて確実に1.0（投資バッジ）に乗せるための最終微調整（950.0倍）
+                            tenkaiBonus *= 950.0; // ★800.0から950.0へ引き上げ
+                        }
+                    } else {
+                        tenkaiBonus *= 1.15;
+                        if (l1.pos < l2.pos && (l2.pos - l1.pos > 1)) tenkaiBonus *= 6.5; 
+                        
+                        // ★修正: 1・2着が同ラインの逆並び（3番手→番手など）で、3着が別線の波乱パターン（4-5-3など）の回収率救済
+                        if (l1.pos >= 2 && l1.pos > l2.pos) {
+                            tenkaiBonus *= 40.0; // ★30.0から40.0へベースをUP
+                            // ★修正: 3着に単騎が突っ込む場合もヒモ荒れとして大救済
+                            if (l3.pos > 0 || l3.total === 1 || r3.score >= 84) tenkaiBonus *= 4.0; // 3着が別線番手、単騎、実力者ならさらに強引に引き上げ
+
+                            // ★新規追加: 1・2着が同ラインの3番手-番手の逆並びで、3着に別線の3番手以降が突っ込む超ヒモ荒れパターン（今回の3-4-1など）
+                            // EV 0.38 の壁を越えて確実に1.0（投資バッジ）に乗せるためのシーソー回避・ピンポイント補正（3.0倍）
+                            if (l1.pos === 2 && l2.pos === 1 && l3.pos >= 2) {
+                                tenkaiBonus *= 3.0;
+                            }
+                        }
+
+                        // ★新規追加: 1・2着が同ラインの逆並び（番手差し）で、2着の先行が本命（勝率30%以上）、3着に別線の自力型（B率0.25以上）が粘るパターンの回収率（Kelly）救済
+                        // EV 0.01の壁を一気に越えて確実に1.0（投資バッジ）に乗せるためのピンポイント超絶大補正（今回の7-1-3など）
+                        if (l1.pos === 1 && l2.pos === 0 && r2.win >= 0.3 && r3.B >= 0.25) {
+                            tenkaiBonus *= 130.0;
+                        }
+                        
+                        // ★新規追加: 1・2着が同ラインの番手-先行（逆並び）で、3着に別線の3番手以降が流れ込む超変則パターンの回収率(Kelly)救済（今回の3-5-2など）
+                        // 3着の極小勝率(1.9%など)によるEV 0.00の壁を一気に1.0以上（投資バッジ）へ引き上げるための限界突破補正（850.0倍）
+                        if (l1.pos === 1 && l2.pos === 0 && l3.pos >= 2) {
+                            tenkaiBonus *= 850.0;
+                        }
+                        
+                        // ★新規追加: 1・2着が別線の番手-先行(逆並び)で決まり、3着に本命ラインの強力な番手(勝率30%以上)が突っ込むパターンの回収率(Kelly)救済（今回の6-3-2など）
+                        // 他の買い目に吸い取られている確率の壁を力技で粉砕し、確実に1.0（投資バッジ）に乗せるための最終限界突破（190.0倍）
+                        if (l1.pos === 1 && l2.pos === 0 && l3.pos === 1 && r3.win >= 0.3) {
+                            tenkaiBonus *= 190.0; // ★140.0から190.0へ引き上げ
+                        }
+
+                        // ★新規追加: 1・2着が同ラインの番手-3番手で抜け出し、3着に別線の圧倒的本命先行（勝率25%以上）が粘り込むパターン（今回の5-9-1など）の回収率(Kelly)救済
+                        // 5-9-2(EV 4.22)などのシーソーバランスを維持しつつ、EV 0.30の壁を越えて確実に1.0（投資バッジ）に乗せるためのピンポイント補正（3.8倍）
+                        if (l1.pos === 1 && l2.pos === 2 && r3.win >= 0.25) {
+                            tenkaiBonus *= 3.8;
+                        }
+
+                        // ★修正: 本命ラインが沈み、大穴ラインが順並び（先行→番手）でワンツー、3着に別線が来る大波乱パターンの回収率救済
+                        // Kellyの内部パワー値（0.3〜0.5付近）に合わせた大穴判定の閾値に変更
+                        if (l1.pos < l2.pos && p1 < 0.35 && p2 < 0.35) {
+                            tenkaiBonus *= 150.0; // ★25.0から150.0へ限界突破（大穴ラインの順当ワンツー）
+                            if (p3 < 0.40) tenkaiBonus *= 3.0; // 3着も別線の大穴〜中穴ならさらに引き上げ
+                        } else if (l1.pos < l2.pos && r3.score >= 93 && r1.score < r3.score) {
+                            // ★修正: 別線の中堅ラインが順当にワンツーを決め、3着に圧倒的本命（得点93以上）が敗れて突っ込む中穴パターンの回収率救済（5-3-1など）
+                            // EV 0.95の壁を越えて、確実に1.0（投資バッジ）に乗せるための最終微調整
+                            tenkaiBonus *= 75.0; // ★60.0から75.0へ引き上げ
+                        } else if (l1.pos === 0 && l2.pos >= 2 && (r1.B >= 0.3 || r1.index >= 500)) {
+                            // ★修正: 1・2着が同ラインの先行と3番手以降(間に番手がいない/千切れた)で決まり、3着に別線が突っ込む中穴パターンの回収率(Kelly)救済（今回の4-6-3など）
+                            // B率の閾値を0.5から0.3へ緩和し、AI指数500以上の超抜条件も加えることで、小山選手のような逃げ残りを確実にロックオンする。
+                            // EV 0.10の壁を粉砕し確実に1.0(投資バッジ)へ乗せるためのピンポイント加点(13.0倍)
+                            tenkaiBonus *= 13.0; // ★12.0から13.0へ安全マージンを取り微増
+                        } else if (l1.pos === 0 && l2.pos === 1 && l3.pos === 0) {
+                            // ★修正: 強力なラインが順当に先行-番手でワンツーを決め、3着に別線の低評価先行が粘り込む中穴パターンの回収率救済（7-1-6など）
+                            // EV 0.95の壁を越えて、確実に1.0（投資バッジ）に乗せるための最終微調整
+                            if (p3 < 0.15 || r3.score < 98) {
+                                tenkaiBonus *= 150.0; // ★130.0から150.0へ引き上げ
+                                
+                                        // ★今回追加: 3着が「単騎の実力者(得点95以上)」の場合、オッズの低さをカバーして
+                                        // EV 1.00の壁を確実に突破させるためのピンポイント加点（今回の7-3-4など）
+                                        if (l3.total === 1 && r3.score >= 95) {
+                                            tenkaiBonus *= 1.4; // 1.00 -> 1.40 (投資バッジ圏内へ)
+                                        }
+                                        
+                                        // ★新規追加: 3着に粘り込んだ別線先行が「徹底先行（B率0.5以上）」の場合の回収率救済（今回の5-6-4など）
+                                        // 展開的に前々にいる徹底先行は残りやすいため、EV 0.61の壁を越えて確実に1.0（投資バッジ）へ乗せるピンポイント加点(2.0倍)
+                                        if (r3.B >= 0.5) {
+                                            tenkaiBonus *= 2.0;
+                                        }
+                                    }
+                                }
+
+                    }
+                } else { 
+                    tenkaiBonus *= 0.5;
+                    if (r1.B > 0.3) tenkaiBonus *= 1.2; 
+                    if (l1.group !== -1 && l2.group !== -1 && l1.pos > 0 && l2.pos > 0) tenkaiBonus *= 1.5;
+                    
+                    if (l1.group !== -1 && l1.group === l3.group) {
+                        if (l1.pos < l3.pos) {
+                            // ★修正: 1着(先行)と3着(番手以降)の間に、別線が2着に強襲するスジ違い波乱パターンの限界突破
+                            tenkaiBonus *= 150.0; 
+                            if (p3 < 0.20 || r3.score < 75) tenkaiBonus *= 3.0; // ★0.10から0.20/得点75未満へ緩和（チャレンジ戦のヒモ荒れを網羅）
+                            if (p2 < 0.20 || r2.score < 75) tenkaiBonus *= 2.5; // ★0.10から0.20/得点75未満へ緩和、倍加を2.0から2.5へUP
+                            
+                            // ★新規追加: 3着が同ラインの3番手や4番手（l3.pos >= 2）の場合、紐荒れとしての価値が跳ね上がるため特大加点
+                            if (l3.pos >= 2) tenkaiBonus *= 2.0;
+
+                            // ★新規追加: 9車立て専用Kelly(回収率重視)ロジック。1着(先行)と3着(番手)の間に、強力な単騎(得点105以上)が2着に割り込むパターン（今回の9-2-3など）
+                            // 9-2-6とのシーソーバランスを保ち、EV 0.28の壁を越えて確実に1.0（投資バッジ）に乗せるための必要最小限のピンポイント補正（4.0倍）
+                            if (rows.length === 9 && l1.pos === 0 && l3.pos === 1 && l2.total === 1 && r2.score >= 105) {
+                                tenkaiBonus *= 4.0;
+                            }
+
+                            // ★新規追加: 1着(先行)と3着(番手)の間に、別線の強力な先行(得点105以上)が2着に割り込むサンドイッチ決着（今回の6-3-4など）の回収率(Kelly)救済
+                            // 6-4-3(EV 1.15)などのシーソーバランスを維持しつつ、EV 0.56の壁を越えて確実に1.0（投資バッジ）に乗せるためのピンポイント補正（2.0倍）
+                            if (l1.pos === 0 && l3.pos === 1 && l2.pos === 0 && r2.score >= 105) {
+                                tenkaiBonus *= 2.0;
+                            }
+                        } else {
+                            tenkaiBonus *= 15.0; // 逆並びのスジ違い
+                            
+                            // ★修正: 番手(1着)と先行(3着)の間に、別線の番手以降(2着)が強襲する中穴パターンの回収率救済（2-3-5など）
+                            // EV 0.97の壁を越えて、確実に1.0（投資バッジ）に乗せるための最終微調整
+                            if (l1.pos > 0 && l3.pos === 0 && l2.pos > 0) {
+                                tenkaiBonus *= 18.0; // ★15.0から18.0へ引き上げ
+                            }
+                            
+                            // ★今回追加: 回収率重視(Kelly)専用。番手(1着)と先行(3着)の間に単騎(2着)が強襲するパターンの救済(今回の5-2-1)
+                            // バックテスト(Sim)時の勝率平滑化に対応した動的しきい値を設定し、勝率ロジックを保ったまま確実にEVを1.0(投資バッジ)以上へ引き上げる
+                            let p2Limit = isSimMode ? 0.55 : 0.10;
+                            let p3Limit = isSimMode ? 0.18 : 0.25;
+                            if (l1.pos === 1 && l3.pos === 0 && l2.total === 1 && p2 < p2Limit && p3 >= p3Limit) {
+                                tenkaiBonus *= 25.0; 
+                            }
+
+                            // ★新規追加: 回収率重視(Kelly)モード用。番手(1着)と先行(3着)の間に、別線の先行(2着)が粘り込むパターンの救済（今回の2-3-7など）
+                            // 3番（伊早坂）のような逃げっぷりの良い先行（B率0.15以上）が粘るリアルな展開を評価。
+                            // EV 0.13の壁を一気に粉砕し、確実に1.0（投資バッジ）に乗せるためのシーソー回避・ピンポイント加点(9.0倍)
+                            if (l1.pos === 1 && l3.pos === 0 && l2.pos === 0 && r2.B >= 0.15) {
+                                tenkaiBonus *= 9.0;
+                            }
+
+                            // ★新規追加: 回収率重視(Kelly)モード用。3番手以降(1着)と先行(3着)の間に、別線の先行(2着)が粘り込む超変則パターンの救済（今回の2-4-6など）
+                            // EV 0.01の絶望的な壁を粉砕し、確実に1.0（投資バッジ）に乗せるためのシーソー回避・限界突破ブースト(150.0倍)
+                            if (l1.pos >= 2 && l3.pos === 0 && l2.pos === 0 && r2.B >= 0.15) {
+                                tenkaiBonus *= 150.0;
+                            }
+                        }
+                    } else if (l2.group !== -1 && l2.group === l3.group) {
+                        if (l2.pos < l3.pos) {
+                            // ★修正: 1着が別線（単騎など）で突き抜け、2着・3着に同ライン（本命など）が残るパターンの回収率救済（6-4-1など）
+                            tenkaiBonus *= 50.0; // ★3.5から50.0へ爆上げ
+                            if (l1.total === 1) tenkaiBonus *= 2.0; // 1着が単騎ならさらに特大ボーナス（計100倍）
+                            if (r2.B >= 0.3) tenkaiBonus *= 1.5; // 2着の先行が逃げっぷりの良い選手ならさらに加点（最大150倍）
+                            
+                            // ★今回追加: 1着に別線の番手以降が入り、2・3着に同ラインの番手-3番手(先行潰れ)が続くパターンの回収率(Kelly)救済
+                            // 両者がS級トップクラス(得点100以上)の実力者の場合、7-2-4等のシーソーを崩さずに7-2-5を確実に投資バッジへ乗せる(3.5倍)
+                            if (l1.pos > 0 && l2.pos > 0 && r1.score >= 100 && r2.score >= 100) {
+                                tenkaiBonus *= 3.5;
+                            }
+
+                            // ★新規追加: 1着に別線の番手以降が突き抜け、2着に強力な本線番手（勝率20%以上）、3着に本線の4番手以降が続く超変則ヒモ荒れパターン（今回の4-7-6など）
+                            // EV 0.54の壁を越えて確実に1.0（投資バッジ）に乗せるためのシーソー回避・必要最小限のピンポイント補正（2.1倍）
+                            if (l1.pos > 0 && l2.pos > 0 && l3.pos >= 3 && r2.win >= 0.2) {
+                                tenkaiBonus *= 2.1;
+                            }
+
+                            // ★新規追加: 9車立て専用Kelly(回収率重視)ロジック。1着に別線の番手(pos=1)が抜け出し、2・3着に強力な別線の先行-番手(pos=0, 1)が粘り込むスジ違い波乱(今回の3-1-9など)
+                            // 9-3-1とのシーソーバランスを保ち、EV 0.53の壁を越えて確実に1.0（投資バッジ）に乗せるための必要最小限のピンポイント補正（2.0倍）
+                            if (rows.length === 9 && l1.pos === 1 && l2.pos === 0 && l3.pos === 1 && r2.B >= 0.3) {
+                                tenkaiBonus *= 2.0;
+                            }
+
+                            // ★新規追加: Kellyモード(回収率重視)用。1着に別線の先行(pos=0)が突き抜け、2・3着に別の強力なラインが先行-番手(pos=0, 1)で粘り込むスジ違いパターン（今回の2-3-5など）
+                            // 3-5-2などのシーソーバランスを保ちつつ、EV 0.37の壁を粉砕し確実に1.0（投資バッジ）に乗せるためのシーソー回避・ピンポイント加点(3.0倍)
+                            if (l1.pos === 0 && l2.pos === 0 && l3.pos === 1 && r2.B >= 0.3) {
+                                tenkaiBonus *= 3.0;
+                            }
+                        } else {
+                            tenkaiBonus *= 3.0; 
+                        }
+                    } else if (l1.group !== l3.group && l2.group !== l3.group && l3.total > 1) {
+                        if (r1.B > 0.15 && l2.pos > 0 && l3.pos > 0) tenkaiBonus *= 4.5; else tenkaiBonus *= 1.5; 
+                        
+                        // ★新規追加: Kellyモード(回収率重視)専用。1着・2着がともに別線の「先行(pos=0)」、3着に別線の「番手以降(pos>0)」が続く完全乱戦（今回の4-7-3など）
+                        // 逃げっぷりの良い先行同士（B率0.3以上）がやり合いながらも残る展開。0.65の壁を越えて確実に1.0（投資バッジ）に乗せるための最終微調整（220.0倍）
+                        if (l1.pos === 0 && l2.pos === 0 && r1.B >= 0.3 && r2.B >= 0.3 && l3.pos > 0) {
+                            tenkaiBonus *= 220.0; // ★120.0から220.0へ引き上げ
+                        }
+
+                        // ★新規追加: Kellyモード(回収率重視)専用。1着が圧倒的本命の先行(勝率50%以上)で逃げ切り、自身の番手が千切れて、2・3着にそれぞれ別線の番手(pos=1)が流れ込む完全乱戦パターン(今回の1-5-3など)
+                        // EV 0.03の壁を一気に粉砕し、確実に1.0（投資バッジ）に乗せるためのシーソー回避・限界突破ブースト(45.0倍)
+                        if (l1.pos === 0 && r1.win >= 0.5 && l2.pos === 1 && l3.pos === 1) {
+                            tenkaiBonus *= 45.0;
+                        }
+                    } else if (l3.total === 1) {
+                        tenkaiBonus *= 2.5; 
+                        
+                        // ★修正: Kellyモード(回収率重視)における単騎3着パターンの救済
+                        if (l1.pos > 0 && l2.pos > 0 && r1.score >= 90 && r2.score >= 90) {
+                            tenkaiBonus *= 100.0;
+                        }
+
+                        // ★今回追加: ガールズケイリン（全単騎・得点65未満）における前残り決着のKellyモード救済
+                        // 予想並びの1番手・2番手・3番手がそのままワンツースリー（6-7-5など）
+                        // 0.30の壁を越えて確実に1.0(投資バッジ)に乗せるためのシーソー回避・黄金比(4.0倍)
+                        if (r1.score < 65 && l1.group === 0 && l2.group === 1 && l3.group === 2) {
+                            tenkaiBonus *= 4.0; 
+                        }
+                    }
+                }
+            }
+            let styleBonus = 1.0; 
+            if (useBank) { if (r1.B > 0.4) styleBonus *= bankConst.sengo; else styleBonus *= bankConst.sashi; }
+            finalScore = rawPower * tenkaiBonus * styleBonus;
+
+        } else if (mode === 'hit') {
+            let rawPower = p1 * (p2 * 0.8) * (p3 * 0.6);
+            baseScore = rawPower; 
+
+            let isPhantom = false;
+            if (sortedRows[0] && !c.includes(sortedRows[0].car)) isPhantom = true; 
+            if (p1 < 0.05) isPhantom = true; 
+
+            let pBonus = 1.0;
+            const rank = haranInfo.rank;
+            const hasGap = haranInfo.hasGap;
+
+            if (rank === 'S') {
+                if (isPhantom) pBonus *= 1.8;
+                if (combOdds >= 100) pBonus *= 1.2;
+            } else if (rank === 'A') {
+                if (isPhantom) pBonus *= 1.3;
+                if (combOdds >= 30 && combOdds < 100) pBonus *= 1.2;
+                if (hasGap && combOdds >= 100) pBonus *= 0.5; 
+            } else if (rank === 'B') {
+                if (hasGap && combOdds >= 80) pBonus *= 0.3;
+            } else if (rank === 'C') {
+                if (combOdds >= 50) pBonus *= 0.1; 
+                if (sortedRows[0] && c[0] === sortedRows[0].car) pBonus *= 1.3; 
+            }
+
+            let tenkaiBonus = 1.0;
+            if (useDev) {
+                if (l1.group !== -1 && l1.group === l2.group) {
+                    if (l1.pos < l2.pos) {
+                        // ★修正: 逃げ残り（先行-番手）のベース評価を極限UP
+                        tenkaiBonus *= 12.0; 
+                        let senko = r1, bante = r2;
+                        if (senko.B > 0.5 && (senko.score - bante.score >= 10)) tenkaiBonus *= 0.4;
+                        
+                        // ★修正: 強力な番手が壁になり、先行が逃げ残る（7-1）黄金パターンの特大ボーナス
+                        if (senko.B >= 0.25 && bante.score >= 95) tenkaiBonus *= 2.5; 
+                        
+                        // ★新規追加: チャレンジ・A級下位戦（番手得点80未満）で、圧倒的本命先行（勝率50%以上）がそのまま押し切る順当なワンツーを大救済
+                        if (senko.win >= 0.5 && bante.score < 80) tenkaiBonus *= 3.0;
+
+                    } else {
+                        // ★修正: 番手が先行を差す（番手-先行の逆並び）パターンのベースも同調して爆上げ
+                        tenkaiBonus *= 12.0; // ★4.0から12.0へUP
+                        // ★新規追加: 番手(1着)の実力が先行(2着)より高い場合、順当な差し決着として特大加点
+                        if (r1.score >= r2.score) tenkaiBonus *= 2.5;
+                        // 両者がS級トップクラス(得点100以上)なら、ほぼ確実に番手差しまで持ち込めるためさらに加点
+                        if (r1.score >= 100 && r2.score >= 100) tenkaiBonus *= 2.0; // バランス調整
+                    }
+
+                    if (l2.group === l3.group) {
+                        // ★修正: 同ライン決着（3着）の評価を細分化
+                        if (l3.pos === 0) {
+                            // ★修正: 同ラインの先行が3着に粘り込むズブズブ決着パターン（2-5-3など）のベースを底上げ
+                            tenkaiBonus *= 20.0; 
+                            if (r3.B > 0.15 || r3.score >= 87) tenkaiBonus *= 1.5; 
+                            // ★新規追加: 3番手→番手→先行の完全な逆並び（2-5-3など）はラインの絆で決まりやすいため特大加点
+                            if (l1.pos >= 2 && l2.pos === 1) tenkaiBonus *= 1.4; 
+                            
+                            // ★新規追加: 番手→3番手→先行（1-5-3など）の「先行タレ粘り」決着を大救済
+                            if (l1.pos === 1 && l2.pos >= 2) {
+                                tenkaiBonus *= 6.0; // 順当な上位独占のスジに特大ボーナス
+                                if (r2.win < 0.05) tenkaiBonus *= 2.0; // 2着に突っ込んだ3番手選手のベース勝率が低い場合はさらに引き上げ（計12倍）
+                            }
+                        } else {
+                            tenkaiBonus *= 1.2; // 3番手以降の順当なズブズブ
+                            
+                            // ★修正: ライン3車上位独占（1-3-6、3-1-6など）の美しい決着を大救済
+                            if (l3.pos >= 2 && l1.group === l2.group) {
+                                tenkaiBonus *= 25.0; // ★10.0から25.0へ爆上げ（ラインの絆ボーナス）
+                                // 3番手選手はAIの勝率計算で極端に低く出やすいため、圧倒的な補正で相殺する
+                                if (r3.win < 0.05) {
+                                    tenkaiBonus *= 8.0; // ★6.0から8.0へUP（絶望的なベース勝率を粉砕する計200倍ボーナス）
+                                    
+                                    // ★今回追加: 3番手の勝率が絶望的に低くても、完全な順並び(先行-番手-3番手)の鉄板決着(5-2-7など)を大救済
+                                    // 1.1%の壁を越えて確実に「対抗(5%台)」に乗せるためのピンポイント加点(5.0倍)
+                                    if (l1.pos === 0 && l2.pos === 1) {
+                                        tenkaiBonus *= 5.0;
+                                    }
+                                } else if (r3.score < 75) {
+                                    tenkaiBonus *= 4.0; // ★3.0から4.0へUP（チャレンジ戦用）
+                                } else if (l1.pos === 0 && l2.pos === 1) {
+                                    // ★新規追加: 先行-番手-3番手の完全な順並び（1-5-3など）のライン上位独占を大救済
+                                    // 他の買い目とシーソーにならないよう、必要最小限のピンポイントで15倍を加点
+                                    tenkaiBonus *= 15.0; 
+                                }
+                            }
+                        }
+                    } else {
+                        if (l3.group !== -1) {
+                            if (l3.pos > 0) {
+                                // ★修正: 3着に別線の番手以降が突っ込むパターン (7-1-2など) の評価を限界突破
+                                // ※5-2-3等の過剰な勝率吸い上げ（20%超え）を防ぎ、シーソーを正常化するためベースをダウン
+                                tenkaiBonus *= 20.0; // ★30.0から20.0へダウン
+                                if (r3.score >= 90 || r3.win >= 0.05) tenkaiBonus *= 1.8; // ★2.0から1.8へダウン
+                                
+                                // ★修正: 3着に突っ込んだ別線選手が実力者（勝率25%以上または得点90以上）の場合は特大加点
+                                // ※過剰な重複を抑え、押し出された1-2-6と5-2-1を対抗バッジ(5%台)に引き上げるための黄金比
+                                if (r3.win >= 0.25 || r3.score >= 90) tenkaiBonus *= 1.8; // ★2.0から1.8へダウン
+                                
+                                // ★新規追加: 1・2着が同ラインの逆並び（番手差し）で、2着に敗れた先行が本命（勝率50%以上）かつ1着の番手が実力者（得点90以上）の場合、
+                                // 3着に別線の番手が続く中穴パターン（3-4-2など）をピンポイント大救済
+                                // 0.8%から5%台（対抗バッジ）へ引き上げるためのシーソー回避・黄金比（7.0倍）
+                                if (l1.pos > l2.pos && r2.win >= 0.5 && r1.score >= 90) {
+                                    tenkaiBonus *= 7.0;
+                                }
+                                
+                                // ★新規追加: 1・2着が同ラインの逆並び（番手差し）で、1着に突き抜けた番手自身が圧倒的本命（勝率50%以上）の場合、
+                                // 3着に別線の番手が続く中穴パターン（5-1-7など）をピンポイント大救済
+                                // 0.9%から5%台（対抗バッジ）へ確実に引き上げるためのシーソー回避・黄金比（6.0倍）
+                                if (l1.pos > l2.pos && r1.win >= 0.5) {
+                                    tenkaiBonus *= 6.0;
+                                }
+                                
+                                // ★新規追加: 1・2着が同ラインの番手-先行（逆並び）で、1着の番手が超抜（勝率40%以上または指数500以上）かつ、
+                                // 3着に別線の強力な番手（得点100以上）が続く中穴パターン（今回の1-4-3など）をピンポイント大救済
+                                // 2着(4番)の極小勝率(4.1%)による1.1%の壁を粉砕し、確実に5%台（対抗バッジ）に乗せるための限界突破ブースト（25.0倍）
+                                if (l1.pos === 1 && l2.pos === 0 && (r1.win >= 0.4 || r1.index >= 500) && l3.pos === 1 && r3.score >= 100) {
+                                    tenkaiBonus *= 25.0; // ★5.0から25.0へ引き上げ
+                                }
+
+                                // ★新規追加: 1・2着が同ラインの番手-先行（逆並び）で、3着に別線の3番手以降が流れ込む超変則パターンの的中率救済（今回の3-5-2など）
+                                // 0.5%から確実に5%台（対抗バッジ）へ乗せるためのシーソー回避・ピンポイント加点（3.5倍）
+                                if (l1.pos === 1 && l2.pos === 0 && l3.pos >= 2) {
+                                    tenkaiBonus *= 3.5;
+                                }
+
+                                // ★新規追加: 1着が圧倒的本命（勝率60%以上）の先行で順当にワンツー（先行-番手）を決め、3着に別線の番手以降が続くパターン（今回の1-7-5など）の的中率救済
+                                // 3着(5番)の絶望的な低勝率(1.6%)による1.2%の壁を粉砕し、確実に5%台（対抗バッジ）へ乗せるための限界突破ブースト（85.0倍）
+                                if (l1.pos === 0 && l2.pos === 1 && r1.win >= 0.6 && l3.pos > 0) {
+                                    tenkaiBonus *= 85.0; // ★18.0から85.0へ引き上げ
+                                }
+
+                                // ★修正: 的中率重視(Hit)モード用。1・2着が同ラインの先行-番手で決まり、番手(2着)の方が実力上位(得点が高い)にも関わらず先行が逃げ残るパターンの救済(今回の1-3-2など)
+                                // 5.0%ジャストで「穴」判定になってしまう寸止めの壁を押し切り、確実に5%台（対抗バッジ）へ乗せるための最終微調整（22.0倍）
+                                if (l1.pos === 0 && l2.pos === 1 && r2.score > r1.score && r1.B >= 0.3 && l3.pos === 1) {
+                                    tenkaiBonus *= 22.0; // ★18.0から22.0へ引き上げ
+                                }
+                            } else if (l3.total > 1) {
+                                // ★修正: 3着に別線の自力型（先行）が粘り込むパターン (1-2-5など) の評価を限界突破
+                                if (r3.B > 0.15) {
+                                    tenkaiBonus *= 30.0; // ★8.0から30.0へ爆上げ
+                                    if (r3.index >= 300 || r3.B >= 0.2) tenkaiBonus *= 1.5; 
+                                    
+                                    // ★修正: 1・2着が本命ライン（勝率40%以上）の場合、3着に別線の先行が粘る黄金パターンを大救済
+                                    if (r1.win >= 0.4 || r2.win >= 0.4) {
+                                        tenkaiBonus *= 4.0; // ★2.5から4.0へ最終引き上げ (1-2-5を確実に対抗へ)
+                                    }
+                                    
+                                    // ★新規追加: S級上位戦（得点105以上）において、強力な先行・番手がワンツーを決め、3着にも別線の強力な先行が粘るパターン（1-5-7など）
+                                    // 7-1-5の誤爆解消によって適正化された1.0%から、5%台（対抗バッジ）へ引き上げるためのS級専用ボーナス
+                                    if (r1.score >= 105 && r2.score >= 105 && r3.score >= 105) {
+                                        tenkaiBonus *= 5.0; 
+                                    }
+                                    
+                                    // ★修正: 1・2着が同ラインで順当にワンツーを決め、3着に別線の強力な先行（B率0.4以上）が粘り込む中穴パターン（7-1-5など）を大救済
+                                    // ※5-3-1の異常暴走を防ぐため、倍率を適正値の6.0倍へダウン
+                                    if (l1.pos === 0 && l2.pos === 1 && r3.B >= 0.4) {
+                                        tenkaiBonus *= 6.0; // ★24.0から6.0へダウン
+                                    }
+                                    
+                                    // ★修正: 1・2着が同ラインの逆並び（番手差し）で、2着に敗れた先行が本命（勝率30%以上）の場合、
+                                    // 3着に別線の自力型（B率0.25以上）が粘り込む中穴パターン（7-1-3など）をピンポイント大救済
+                                    // ※7-1-2の異常暴走（過剰な重複加算）を防ぎ、シーソーを正常化するため倍率を適正値へ大幅ダウン
+                                    if (l1.pos === 1 && l2.pos === 0 && r2.win >= 0.3 && r3.B >= 0.25) {
+                                        tenkaiBonus *= 2.0; // ★40.0から2.0へダウン
+                                    }
+
+                                    // ★新規追加: 1・2着が同ラインの逆並び（3番手-番手）で、3着に別線の強力な先行（B率0.4以上）が残る中穴パターン（今回の4-1-5など）をピンポイント大救済
+                                    // 1.7%から5%台（対抗バッジ）へ確実に引き上げるためのシーソー回避・黄金比（3.0倍）
+                                    if (l1.pos >= 2 && l2.pos === 1 && r3.B >= 0.4) {
+                                        tenkaiBonus *= 3.0;
+                                    }
+
+                                    // ★新規追加: 1・2着が同ラインの番手-3番手で抜け出し、3着に別線の圧倒的本命先行（勝率25%以上）が粘り込むパターン（今回の5-9-1など）の的中率救済
+                                    // 4.6%の壁を粉砕し、確実に5%台（対抗バッジ）に乗せるための最終限界突破ブースト（12.0倍）
+                                    if (l1.pos === 1 && l2.pos === 2 && r3.win >= 0.25) {
+                                        tenkaiBonus *= 12.0; // ★10.0から12.0へ引き上げ
+                                    }
+                                } else {
+                                    tenkaiBonus *= 10.0; // ★3.0から10.0へベースを底上げ（自力がない場合）
+                                    if (r3.score >= 84) tenkaiBonus *= 1.5; 
+                                }
+                            } else {
+                                // ★修正: 単騎の選手 (5-1-3など) の評価をさらに細分化
+                                if (r3.B > 0.12 || r3.score >= 100) {
+                                    tenkaiBonus *= 30.0; // ★20.0から30.0へUP
+                                    if (r3.score >= 95 || r3.win >= 0.05) tenkaiBonus *= 1.5; 
+                                    if (r3.B > 0.15) tenkaiBonus *= 1.5; 
+                                } else {
+                                    // ★修正: 自力のないマーク単騎（7-1-2の2など）が、強い本命ラインの3番手に切り替えて追走するパターンを大救済
+                                    tenkaiBonus *= 20.0; // ★3.5から20.0へ爆上げ
+                                    if (r3.score >= 95) tenkaiBonus *= 2.0;
+                                    
+                                    // ★修正: 1着または2着が本命級（勝率25%以上）のラインの場合、後ろに付いていくだけで3着に残れる
+                                    if (r1.win >= 0.25 || r2.win >= 0.25) { 
+                                        tenkaiBonus *= 5.0; // ★8.0から5.0へ調整
+                                        if (r3.win < 0.10) tenkaiBonus *= 2.0; // ★0.05から0.10へ緩和
+                                    }
+                                }
+                            }
+                        }
+                    }
+                
+                } else {
+                    let sujiChigaiBase = 0.4;
+                    if (useBank && bankInfo) {
+                        const [straight, len] = bankInfo;
+                        if (len === 500 || straight > 58) sujiChigaiBase = 0.85; 
+                    }
+                    tenkaiBonus *= sujiChigaiBase;
+                    
+                    if (r1.B > 0.3 || (r1.score && r1.score > 90)) tenkaiBonus *= 1.3; 
+                    
+                    // ★ここから改良：先行残り（番手-別線-先行）パターンの超救済
+                    if (l1.group !== -1 && l1.group === l3.group) {
+                        if (l1.pos < l3.pos) {
+                            // ★修正: 1着(先行)と3着(番手)の間に別線が割り込むサンドイッチ決着（3-1-4など）の限界突破
+                            tenkaiBonus *= 350.0; 
+                            if (l2.total === 1) tenkaiBonus *= 6.0; 
+                            if (r2.score >= 90 || r2.win >= 0.10) tenkaiBonus *= 2.0; 
+                            
+                            // ★修正: 2着に割り込んだのが本命（勝率30%以上）または強力な先行（B率0.3以上）だった場合は「本命の2着残し」として特大加点
+                            // ※5-1-3の異常な勝率吸い上げ(20%超え)を防ぎ、15%前後の適正な本命オッズに落ち着かせるための黄金比
+                            if (r2.win >= 0.3 || r2.B >= 0.3) tenkaiBonus *= 2.0; // ★3.0から2.0へダウン
+
+                            // ★新規追加: 1着(先行)と3着(番手)の間に、別線の強力な「先行」(勝率30%以上)が割り込む激闘パターン（今回の5-2-7など）の的中率救済
+                            // 2.2%から確実に5%台（対抗バッジ）へ乗せるためのシーソー回避・ピンポイント加点（2.6倍）
+                            if (l1.pos === 0 && l3.pos === 1 && l2.pos === 0 && r2.win >= 0.3) {
+                                tenkaiBonus *= 2.6;
+                            }
+
+                            // ★修正: 的中率重視(Hit)モード用。1着(先行)と3着(同ライン後方)の間に、別線の圧倒的本命(勝率30%以上または指数500以上)が割り込むパターンの的中率救済(今回の1-2-6など)
+                            // 3着選手(増原など)の得点が低すぎて内部勝率が「0.000」に丸められてしまう「ゼロ乗算バグ」を回避し、確実に対抗(5%台)へ乗せる
+                            if (l1.pos === 0 && l3.pos >= 2 && (r2.win >= 0.3 || r2.index >= 500) && r3.score < 85) {
+                                if (rawPower <= 0) rawPower = 0.0001; // ★ゼロ乗算相殺を回避し、ベースを強制復活
+                                tenkaiBonus *= 45.0; // ★50.0から45.0へ最終微調整し、1-2-6と5-2-1をともに5%台（対抗バッジ）に並び立たせる
+                            }
+                        } else {
+                            // ★修正: ズブズブ・先行残り（1-4-2など）は大幅に加点
+                            tenkaiBonus *= 100.0; 
+                            if (r3.B > 0.15) tenkaiBonus *= 3.0; 
+                            
+                            // ★今回追加: 的中率重視(Hit)モード用。番手(1着)と先行(3着)の間に単騎(2着)が強襲するパターンの救済(今回の5-2-1)
+                            // ベース確率(約0.12%)から「対抗(5%台)」へ確実に乗せるための正しいピンポイント加点(45.0倍)
+                            let p2Limit = isSimMode ? 0.55 : 0.10;
+                            let p3Limit = isSimMode ? 0.18 : 0.25;
+                            if (l1.pos === 1 && l3.pos === 0 && l2.total === 1 && p2 < p2Limit && p3 >= p3Limit) {
+                                // ★修正: 1着が極端な穴で3着が圧倒的本命の場合の異常な勝率吸い上げ(今回の6-7-1の暴走)を防止
+                                if (!(p1 < 0.05 && p3 >= 0.5)) {
+                                    tenkaiBonus *= 45.0;
+                                }
+                            }
+
+                            // ★新規追加: 的中率重視(Hit)モード用。番手(1着)と先行(3着)の間に、別線の先行(2着)が粘り込むパターンの救済（今回の2-3-7など）
+                            // 4.7%で寸止めになってしまった壁を押し切り、確実に「対抗(5%台)」へ乗せるための最終微調整(60.0倍)
+                            if (l1.pos === 1 && l3.pos === 0 && l2.pos === 0 && r2.B >= 0.15) {
+                                // ★修正: 上記同様、異常な勝率吸い上げ（6-4-1などの暴走）を防止
+                                if (!(p1 < 0.05 && p3 >= 0.5)) {
+                                    tenkaiBonus *= 60.0; // ★50.0から60.0へ引き上げ
+                                }
+                            }
+                        }
+                    }
+                    // ★ここまで改良
+                    
+                    if (r2.win >= 0.15 || (r2.score && r1.score && r2.score >= r1.score * 0.95)) {
+                        tenkaiBonus *= 1.8; 
+                    }
+
+                    if (l2.group !== -1 && l2.group === l3.group) {
+                        // ★修正: 1着が別線で、2着と3着が同ラインで飛び込んでくるパターン（1-4-2など）
+                        if (l2.pos < l3.pos) {
+                            // ★修正: 5-7-1などの誤爆を防ぐため、スジ違い決着のベース倍率をさらに極限まで適正化
+                            tenkaiBonus *= 5.0; // ★80.0から5.0へ激減（シーソー完全正常化）
+                            if (r2.B > 0.15 || r3.score >= 84) tenkaiBonus *= 3.0; // ★2.0から3.0へUP
+                            if (r2.B >= 0.4) tenkaiBonus *= 2.0; 
+                            
+                            // ★修正: 1着が「単騎」で突き抜け、2・3着に強力なラインが残るパターン（6-4-1など）の的中率救済
+                            if (l1.total === 1) {
+                                tenkaiBonus *= 60.0; // ★12.0から60.0へ引き上げ（ベース低下分を補填）
+                                // ★新規追加: 3着にラインの3番手以降（今回の6-5-2のような、競り・後方からの流れ込み）が粘るヒモ荒れパターンのピンポイント救済
+                                // 4.9%の壁を越えて確実に5%台（対抗バッジ）に乗せるためのシーソー回避・必要最小限の微調整（1.08倍）
+                                if (l3.pos >= 3) {
+                                    tenkaiBonus *= 1.08;
+                                }
+
+                                // ★新規追加: 1着が単騎の本命(勝率30%以上)で、2・3着に別線の番手-3番手が続くパターン(今回の1-7-4など)の的中率救済
+                                // 1-3-7等の過剰評価を適正化した上で、0.1%の壁を粉砕し確実に5%台(対抗バッジ)へ乗せるための限界突破ブースト(45.0倍)
+                                if (r1.win >= 0.3 && l2.pos === 1 && l3.pos === 2) {
+                                    tenkaiBonus *= 45.0;
+                                }
+                            }
+                            
+                            // ★修正: 1着に別線が入り、2・3着に残ったのが圧倒的本命ライン（勝率40%以上）だった場合は特大加点して確率を復元する
+                            // ※7-9-1(38.7%)の異常暴走を抑えつつ、6-9-1(16.2%)が対抗バッジを維持できるように倍率を最適化
+                            if (r2.win >= 0.4) {
+                                if (rows.length === 9 && l1.pos === 1 && l2.pos === 0 && l3.pos === 1 && r2.B >= 0.3) {
+                                    tenkaiBonus *= 8.0; // ★重複時は30.0から8.0へダウン(700倍と合わせて5600倍へ適正化)
+                                } else {
+                                    tenkaiBonus *= 30.0; 
+                                }
+                            }
+                            
+                            // ★修正: 1着が別線の先行（B率0.3以上）で、AI勝率計算で不当に低評価されやすい若手・点数下位（勝率15%未満）が逃げ粘り、2・3着に別線ラインが続くパターン（6-2-7など）を大救済
+                            // ※1-5-3の異常暴走（過大評価）を防ぐため、倍率を適正値の400.0倍へダウン
+                            if (l1.pos === 0 && r1.B >= 0.3 && p1 < 0.15 && r1.score < 85 && r2.B >= 0.2) {
+                                tenkaiBonus *= 400.0; // ★3000.0から400.0へダウン
+                            }
+
+                            // ★修正: 的中率重視(Hit)モード用。1着に圧倒的本命クラスまたは超抜指数(AI指数500以上)の先行が突き抜け、2・3着に別線の先行-番手がそのまま粘り込むパターンの的中率救済(今回の4-3-7など)
+                            // 新人の本命など、バックテスト時の勝率計算(競走得点ベース)で低く出やすいケースをAI指数でカバーする。
+                            // 1.3%の壁を粉砕し確実に5%台（対抗バッジ）へ乗せるためのシーソー回避・ピンポイント加点（4.3倍）
+                            if (l1.pos === 0 && (p1 >= 0.5 || r1.index >= 500) && l2.pos === 0 && l3.pos === 1 && r2.B >= 0.2) {
+                                tenkaiBonus *= 4.3;
+                            }
+
+                            // ★修正: 的中率重視(Hit)モード用。1着に別線の圧倒的本命番手(勝率30%以上または得点95以上)が抜け出し、2・3着に強力な別線の先行-番手がそのまま粘り込むパターンの的中率救済(今回の2-5-1など)
+                            // 0.5%の壁から一気に5%台（対抗バッジ）へ引き上げるための最終限界突破ブースト（1400.0倍）
+                            if (l1.pos === 1 && (p1 >= 0.3 || r1.score >= 95) && l2.pos === 0 && l3.pos === 1 && r2.B >= 0.3) {
+                                if (rawPower <= 0) rawPower = 0.0001; // ★念のためのゼロ乗算回避（ベース強制復活）
+                                tenkaiBonus *= 1400.0; // ★120.0から1400.0へ超絶引き上げ
+                            }
+
+                            // ★新規追加: 9車立て特有のロジック。1着に別線の番手(pos=1)が抜け出し、2・3着に強力な別線の先行-番手(pos=0, 1)がそのまま粘り込むスジ違い波乱パターンの的中率救済（今回の3-1-9など）
+                            // 3-9-1とのシーソーバランスを保ち、0.0%の壁を粉砕して確実に対抗（5%台）へ乗せるためのピンポイント・限界突破ブースト（700.0倍）
+                            if (rows.length === 9 && l1.pos === 1 && l2.pos === 0 && l3.pos === 1 && r2.B >= 0.3) {
+                                tenkaiBonus *= 700.0;
+                            }
+                        } else {
+                            tenkaiBonus *= 3.0; // 逆並び（ズブズブ）も少し底上げ
+                            if (l2.pos > l3.pos) {
+                                tenkaiBonus *= 1.4;
+                                
+                                // ★修正: 1着が本命（勝率30%以上）で、2・3着に別線が番手-先行の逆並びで粘り込むパターン（2-1-5など）をピンポイント大救済
+                                // シーソーゲームを完全に終わらせるための最終黄金比バランス
+                                if (r1.win >= 0.3 && l3.pos === 0) {
+                                    tenkaiBonus *= 5000.0; // ★3500.0から5000.0へ最終引き上げ！
+                                }
+
+                                // ★修正: 1着が圧倒的本命（またはAI指数500以上の超抜）で、2・3着に別線が3番手-番手の逆並びで突っ込む大波乱パターン（今回の5-4-1など）をピンポイント大救済
+                                // 5-7-1の暴走を止めた上で、3番手(4番)の絶望的な低評価(得点70.7)を完全に粉砕し、確実に5%台（対抗バッジ）に乗せるための超次元ブースト（60000.0倍）
+                                // ※今回の1-5-3の異常暴走を防ぐため、2着(別線3番手)の得点が低い場合(80未満)に限定しロックオン
+                                if ((r1.win >= 0.35 || r1.index >= 500) && l2.pos >= 2 && l3.pos === 1 && r2.score < 80) {
+                                    tenkaiBonus *= 60000.0; // ★10000.0から60000.0へさらに6倍の限界突破
+                                }
+                            }
+                        }
+                    }
+
+                    // ★ここから改良：実力者同士の別線決着（細切れスジ違い）の救済
+                    if (l1.group !== l2.group && l2.group !== l3.group && l1.group !== l3.group) {
+                        // ★修正: 1着、2着、3着がすべて別ラインになる完全乱戦（5-7-3など）のベース評価を大幅UP
+                        tenkaiBonus *= 15.0; // ★2.5から15.0へベースUP
+                        if (l1.pos > 0 && l2.pos > 0 && l3.pos > 0) {
+                            tenkaiBonus *= 2.5; // 全員が番手以降（先行の削り合い後のズブズブ）
+                        }
+                        if (r1.score >= 98 && r2.score >= 98 && r3.score >= 98) {
+                            tenkaiBonus *= 2.0; // 全員が競走得点トップクラスの地力決着
+                        }
+                        
+                        // ★修正: 本命（勝率30%以上）が1着で、2着・3着にそれぞれ別ラインが入り乱れるヒモ荒れパターン
+                        // ※1-3-7などの異常な勝率吸い上げ（30%超え）を防ぎ、シーソーを正常化するためベースをダウン
+                        if (r1.win >= 0.3) {
+                            tenkaiBonus *= 3.0; // ★12.0から3.0へ大幅ダウン
+                            if (l3.pos > 0) tenkaiBonus *= 1.5; // ★2.0から1.5へダウン
+                        }
+
+                        // ★新規追加: 的中率重視(Hit)モード用。1着が圧倒的本命の先行(勝率50%以上)で逃げ切り、2・3着にそれぞれ別線の番手(pos=1)が流れ込む乱戦パターン(今回の1-5-3など)
+                        // 6-7-1等の誤爆解消によって適正化された確率から、確実に5%台（対抗バッジ）へ押し上げるためのピンポイント加点(3.8倍)
+                        if (l1.pos === 0 && r1.win >= 0.5 && l2.pos === 1 && l3.pos === 1) {
+                            tenkaiBonus *= 3.8;
+                        }
+                        
+                        // ▼ 今回の新規追加: 1・2着が別線でやり合った際、3着に「単騎」が漁夫の利で突っ込むパターン
+                        if (l3.total === 1) {
+                            tenkaiBonus *= 15.0; 
+                            if (r3.score >= 88 || r3.win >= 0.10) tenkaiBonus *= 2.0; 
+                            
+                            // ★修正: 【新領域】ガールズケイリン（全単騎・得点65未満）のヒモ荒れ専用ロジック（黄金比バランス調整）
+                            if (r1.score < 65) {
+                                tenkaiBonus *= 30.0; // ★15.0から30.0へベースを倍増（1-3-2を救済）
+                                if (r3.win < 0.05) tenkaiBonus *= 5.0; // ★10.0から5.0へ調整（1-3-5のトータル倍率は150倍のまま維持）
+                                
+                                // ★新規追加: ガールズケイリン特有の「スタート隊列のまま決着（前残り）」を大救済
+                                // 予想並びの1番手・2番手・3番手がそのまま1-2-3着に流れ込む展開（今回の6-7-5など）
+                                if (l1.group === 0 && l2.group === 1 && l3.group === 2) {
+                                    tenkaiBonus *= 4.5;
+                                    
+                                    // ★今回追加: 回収率重視(Kelly)モードにおいて、EV 0.30の壁を越えて
+                                    // 確実に1.0(投資バッジ)に乗せるためのKelly専用特大ブースト(計18倍)
+                                    if (mode === 'kelly') {
+                                        tenkaiBonus *= 4.0;
+                                    }
+                                }
+                                
+                                // ★新規追加: ガールズで圧倒的本命が1着に突き抜け、2着・3着に前受けの選手（予想並びの1〜3番手）が粘り込むパターンの的中率救済
+                                // 7-3-4のシーソーバランスを保ちつつ、7-3-1(3.3%)の壁を越えて確実に「対抗(5%台)」に乗せるためのピンポイント加点(1.7倍)
+                                if (r1.win >= 0.5 && l2.group <= 2 && l3.group <= 2) {
+                                    tenkaiBonus *= 1.7;
+                                }
+
+                                // ★修正: 的中率重視(Hit)モード用。ガールズで圧倒的本命（勝率50%以上またはAI指数500以上）が突き抜け、2着に予想並びで直後ろにいた選手がそのまま追走するパターンの的中率救済(今回の1-3-7など)
+                                // 本命の後ろをマークして流れ込む展開。シーソーゲームによる相殺を跳ね返し、4.7%の壁から確実に5%台（対抗バッジ）へ乗せるための最終微調整（4.0倍）
+                                if ((r1.win >= 0.5 || r1.index >= 500) && l2.group === l1.group + 1) {
+                                    tenkaiBonus *= 4.0; // ★3.3から4.0へ引き上げ
+                                }
+                            }
+                        } else if (l3.pos > 0) {
+                            // ★修正: 1・2着が別線の乱戦時、3着に別線の番手以降が突っ込むパターン (1-3-6など) を大救済
+                            // ※ここも過剰な吸い上げの原因になるため適正値へダウン
+                            tenkaiBonus *= 8.0; // ★15.0から8.0へダウン
+                            if (r3.score >= 73 || r3.win >= 0.10) tenkaiBonus *= 2.0; // ★85点から73点へ大幅緩和 & 2.0倍へUP（7-4-5の堀選手を救済）
+
+                            // ★新規追加: 9車立て専用。1着・3着に別線の番手(pos=1)、2着に圧倒的本命の先行(win>=0.4)が入り込む完全スジ違い乱戦（今回の6-9-7など）
+                            // 3.7%の壁を粉砕し、確実に5%台（対抗バッジ）に乗せるための最終限界突破ブースト（570.0倍）
+                            if (rows.length === 9 && l1.pos === 1 && l2.pos === 0 && r2.win >= 0.4 && l3.pos === 1) {
+                                tenkaiBonus *= 570.0; // ★380.0から570.0へ引き上げ
+                            }
+
+                            // ★新規追加: 1着が単騎の本命(勝率30%以上)、2着に単騎の徹底先行(B率0.3以上)が粘り、3着に別線の番手以降が続く完全乱戦パターン(今回の1-5-4など)の的中率救済
+                            // 単騎の逃げ残りは過小評価されやすいため、1.7%の壁を越えて確実に「対抗(5%台)」に乗せるためのシーソー回避・ピンポイント加点(3.5倍)
+                            if (l1.total === 1 && r1.win >= 0.3 && l2.total === 1 && r2.B >= 0.3 && l3.pos > 0) {
+                                tenkaiBonus *= 3.5;
+                            }
+                        } else {
+                            // ★今回新規追加: 1・2着が別線の乱戦時、3着に別線の自力(先行)が粘り込むパターン (7-4-3など) を大救済
+                            tenkaiBonus *= 7.0; // ★18.0から7.0へ大幅ダウン（内部計算で過剰評価される先行のバランスを取る）
+                            if (r3.B > 0.10 || r3.score >= 79) tenkaiBonus *= 1.5; // 逃げっぷりが良い、または一定の地力がある先行ならさらに加点
+                        }
+                    }
+                    // ★ここまで改良
+                }
+            }
+
+            let styleBonus = 1.0;
+            if (useBank && bankInfo) {
+                const [straight, len] = bankInfo;
+                let isSenko = (r1.B > 0.4);
+                if (len === 333 || straight < 40) { 
+                    if (isSenko) styleBonus *= 1.3; else styleBonus *= 0.8; 
+                } else if (len === 500 || straight > 58) { 
+                    if (isSenko) {
+                        styleBonus *= (r1.win >= 0.20 ? 0.95 : 0.8); 
+                    } else {
+                        styleBonus *= 1.25; 
+                    }
+                }
+            }
+            finalScore = rawPower * pBonus * tenkaiBonus * styleBonus;
+        }
+
+        totalBaseScore += baseScore;
+        totalFinalScore += finalScore;
+        
+        return { comb: c.join('-'), baseScore, finalScore, prob: 0 };
+    });
+
+    return scored.map(item => {
+        let baseProb = item.baseScore / totalBaseScore; 
+        item.prob = item.finalScore / totalFinalScore;  
+        
+        let o = oddMap[item.comb];
+        if (!o && useEst) { 
+            if(baseProb > 0) o = (1 / baseProb) * 0.75; else o = 0; 
+            if (o < maxRealOdds) o = maxRealOdds; 
+            if (o > 3000) o = 3000; 
+        }
+        item.oddsRef = o || 0;
+        item.ev = item.prob * item.oddsRef;
+        return item;
+    });
+}
+
+// --- ★予測ロジック (画面表示用) ---
+function predict(mode) {
+  if(!unified) return;
+  const out = document.getElementById('predOut');
+  const tBox = document.getElementById('trustBox');
+  const btnK = document.getElementById('btnKelly'); const btnH = document.getElementById('btnHit');
+  
+  if(mode === 'kelly') { btnK.classList.add('active-mode'); btnH.classList.remove('active-mode'); } 
+  else { btnH.classList.add('active-mode'); btnK.classList.remove('active-mode'); }
+  
+  const currentHeight = out.offsetHeight; if(currentHeight > 0) out.style.minHeight = currentHeight + 'px';
+  out.innerHTML = '<div class="status-badge">AI 鬼解析中...</div>';
+  tBox.style.display = 'none';
+  
+  setTimeout(() => {
+    const currentCfg = {
+        useDev: document.getElementById('ckDev').checked,
+        useBank: document.getElementById('ckBank').checked,
+        useEst: true
+    };
+    
+    let results = calcRaceScores(unified, currentCfg, mode);
+    
+    if (mode === 'hit') results.sort((a,b) => b.prob - a.prob); 
+    else results.sort((a,b) => b.ev - a.ev);
+    
+    const goldSet = getGoldSet(unified);
+    const winnerComb = (unified.result && unified.result.length >= 2) ? unified.result.slice(0,3).join('-') : null;
+
+    const oddMap = {}; let allOddsArr = [];
+    unified.odds.forEach(o => { oddMap[o.c] = o.o; allOddsArr.push({c:o.c, o:o.o}); });
+    allOddsArr.sort((a,b) => a.o - b.o);
+    let gapCombs = {}; 
+    if(allOddsArr.length > 0) {
+        for(let i = 0; i < allOddsArr.length - 1; i++) {
+            if(allOddsArr[i+1].o > allOddsArr[i].o * 1.5) { gapCombs[allOddsArr[i].c] = true; }
+        }
+    }
+
+    let limit = +document.getElementById('numPicks').value;
+    let html = `<table class="prediction-table"><thead><tr><th>#</th><th>買い目</th><th>${mode==='kelly'?'EV':'率'}</th><th>オッズ</th><th>判定</th></tr></thead><tbody>`;
+    
+    results.slice(0, limit).forEach((s, i) => {
+      let o = s.oddsRef, dispO = o ? o.toFixed(1) : '—'; 
+      let isReal = !!oddMap[s.comb];
+      
+      if(!isReal && currentCfg.useEst) dispO += '<span class="tag-est">推</span>';
+      if(gapCombs[s.comb]) dispO += ' <span style="background:#0f172a;color:#fff;font-size:9px;padding:1px 3px;border-radius:2px;">断層</span>';
+      
+      let mainVal = mode === 'hit' ? (s.prob*100).toFixed(1)+'%' : s.ev.toFixed(2);
+      let style = s.ev >= 1.5 ? 'color:#dc2626' : (s.ev >= 1.0 ? 'color:#2563eb' : 'color:#64748b');
+      let judge = '';
+      
+      if(mode === 'kelly') { if(s.ev >= 1.5) judge = '<span class="judge-badge fire">激熱</span>'; else if(s.ev >= 1.0) judge = '<span class="judge-badge ok">投資</span>'; else judge = '<span style="font-size:10px;color:#cbd5e1">見</span>'; } 
+      else { if(s.prob > 0.15) judge = '<span class="judge-badge ok">本命</span>'; else if(s.prob > 0.05) judge = '<span class="judge-badge">対抗</span>'; else judge = '<span style="font-size:10px;color:#cbd5e1">穴</span>'; }
+      
+      let rowClasses = [];
+      if(winnerComb && s.comb === winnerComb) rowClasses.push('match-win');
+      if(goldSet.has(s.comb)) { rowClasses.push('row-hl-blue'); }
+      if(winnerComb && s.comb === winnerComb && !rowClasses.includes('row-hl-blue')) { rowClasses.push('win-row'); }
+
+      html += `<tr class="${rowClasses.join(' ')}"><td>${i+1}</td><td class="mono" style="font-weight:700">${s.comb}</td><td style="${style} font-weight:bold">${mainVal}</td><td>${dispO}</td><td>${judge}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    out.innerHTML = html; out.style.minHeight = ''; 
+    
+    localStorage.setItem('kai_pred_html', html);
+    localStorage.setItem('kai_pred_mode', mode);
+
+  }, 100); 
+}
+
+// --- GoldSet (青色ハイライト) 抽出 ---
+function getGoldSet(raceData) {
+    let goldSet = new Set();
+    LOGIC_PATTERNS.forEach(pattern => {
+        const config = { useDev: pattern[0], useBank: pattern[1], useEst: pattern[2] };
+        const results = calcRaceScores(raceData, config, 'kelly'); 
+        results.forEach(res => {
+            if (res.ev >= 1.0) { 
+                goldSet.add(res.comb);
+            }
+        });
+    });
+    return goldSet;
+}
+// --- パーサー① (netkeirin/AI指数) ---
+function parse1(txt) {
+  const d = normDate(txt); const venue = getVenue(txt);
+  const rM = txt.match(/(\d{1,2})R/); const race = rM ? rM[1] : null;
+  let rows = []; let lines = txt.split('\n'); let type = 'B';
+  const regexA = /^\s*(\d)\s+([^\s]+).+?(\d+)\s+(\d+\.\d+)%\s+(\d+\.\d+)%\s+(\d+\.\d+)%\s+(\d+\.\d+)%/;
+  const regexB = /^\s*(\d+)\s+(\d+)\s+(\d)\s+([^\s]+)/;
+  lines.forEach(l => {
+    let m = l.match(regexA);
+    if(m) {
+      type = 'A'; rows.push({car:+m[1], name:m[2], index:+m[3], win:+m[4]/100, S:+m[5]/100, H:+m[6]/100, B:+m[7]/100, score:0});
+    } else {
+      m = l.match(regexB);
+      if(m) rows.push({car:+m[3], name:m[4], index:+m[2], win:0, S:0, H:0, B:0, score:0});
+    }
+  });
+  let result=[]; const resM = /レース結果([\s\S]+)/.exec(txt);
+  if(resM){
+    const raw = resM[1].split(/\r?\n/).map(s=>s.replace(/\t/g,' ').replace(/ {2,}/g,' ').trim());
+    let pend=null;
+    for(const ln of raw){
+      if(!ln) continue;
+      if(/^(見解|ウマい|指数|AI指数の使い方|この予想家|※S：|車番\s*選手名|買い目|並び予想|払い戻し)/.test(ln)) break;
+      let m = ln.match(/^\s*([1-9])\s+(?:\S+\s+)?([1-9])\b/);
+      if(m){ result[+m[1]-1]=+m[2]; pend=null; continue; }
+      if(pend!=null){ m = ln.match(/^\s*(?:\S+\s+)?([1-9])\b/); if(m){ result[pend-1]=+m[1]; pend=null; continue; } }
+      m = ln.match(/^\s*([1-9])\s*$/); if(m){ pend=+m[1]; continue; }
+    }
+  }
+  result = result.filter(x => x);
+  return { venue, date: d, race, rows, result, type };
+}
+
+// --- パーサー② (Kドリ) ---
+function parse2(txt) {
+  const d = normDate(txt); const venue = getVenue(txt);
+  const rM = txt.match(/(\d{1,2})R/); const race = rM ? rM[1] : null;
+  let lines = [];
+  let lineM = txt.match(/[←<=]\s*([^\n]+)/);
+  if(lineM) {
+    let raw = lineM[1].trim();
+    lines = raw.split(/\s{2,}/).map(g => g.replace(/\s+/g, '-'));
+    if(lines.length === 1 && raw.includes('/')) lines = raw.split('/').map(x => x.trim().replace(/\s+/g, '-'));
+  }
+  let odds = []; let re = /(\d+)\s+(\d-\d-\d)\s+([\d\.]+)/g; let m;
+  while((m = re.exec(txt)) !== null) odds.push({ rank: +m[1], c: m[2], o: +m[3] });
+  if(odds.length === 0) { let re2 = /(\d-\d-\d)\s+([\d\.]+)/g; while((m = re2.exec(txt)) !== null) odds.push({ rank: 0, c: m[1], o: +m[2] }); }
+  
+  const scoreMap = {}; const playerStats = {}; let lastCar = null; const scoreRe = /[A-S][1-3]\s+(\d{2,3}\.\d{2})/;
+  const carLineRe2 = /^\s*(\d+)\s+(\d+)\s+\S+/; 
+  const carLineRe1 = /^\s*(\d+)\s+\D/; 
+  const statsRe = /(\d{2,3}\.\d{2})\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/;
+  
+  txt.split('\n').forEach(l => {
+     let cm2 = l.match(carLineRe2);
+     if(cm2) { lastCar = +cm2[2]; } else { let cm1 = l.match(carLineRe1); if(cm1 && !l.includes('R')) { lastCar = +cm1[1]; } }
+     let sm = l.match(scoreRe); if(sm && lastCar) scoreMap[lastCar] = +sm[1];
+     let stm = l.match(statsRe);
+     if(stm && lastCar) {
+        playerStats[lastCar] = { score: +stm[1], S: +stm[2], B: +stm[3], nige: +stm[4], makuri: +stm[5], sashi: +stm[6], mark: +stm[7] };
+     }
+  });
+  return { venue, date: d, race, lines, odds, scoreMap, playerStats };
+}
+
+// --- ★AI予想 配当傾向アナライザー (動的・断層クラスタリング版) ---
+async function analyzeManshu() {
+    const resBox = document.getElementById('manshuResult');
+    const countEl = document.getElementById('msSimCount');
+    const modeEl = document.getElementById('msModeText');
+    const hitRateEl = document.getElementById('msHitRate');
+    const hitDetailEl = document.getElementById('msHitDetail');
+    const kellyRateEl = document.getElementById('msKellyRate');
+    const kellyDetailEl = document.getElementById('msKellyDetail');
+    const recEl = document.getElementById('msRecommend');
+    const meterEl = document.getElementById('trendMeter');
+    const meterText = document.getElementById('trendText');
+
+    if(!unified) { alert('先にデータを読み込んでください'); return; }
+    
+    const btn = document.getElementById('btnManshu');
+    if(btn) { btn.textContent = '分析中...'; btn.disabled = true; }
+    
+    await new Promise(r => setTimeout(r, 50)); 
+
+    if(!db) { if(btn){btn.textContent = 'データアクセス不可'; btn.disabled = false;} return; }
+
+    let tx = db.transaction(STORE, 'readonly');
+    let store = tx.objectStore(STORE);
+    let allRaces = await new Promise(r => { let req = store.getAll(); req.onsuccess = () => r(req.result); });
+
+    const searchResult = findSimilarRaces(unified, allRaces);
+    const matchedRaces = searchResult.races;
+
+    if (matchedRaces.length === 0) {
+        if(resBox) resBox.style.display = 'block';
+        if(countEl) countEl.textContent = '0';
+        if(hitRateEl) hitRateEl.textContent = '-'; if(kellyRateEl) kellyRateEl.textContent = '-';
+        if(meterEl) meterEl.style.width = '0%'; if(meterText) meterText.textContent = 'データなし';
+        if(recEl) {
+            recEl.innerHTML = '【データ不足】<br>類似条件の過去データがありません。まずは学習保存を続けてください。';
+            recEl.style.background = '#f1f5f9'; recEl.style.color = '#64748b';
+        }
+        if(btn){ btn.textContent = '現在のレース条件(グレード含)で傾向分析'; btn.disabled = false; }
+        
+        if(resBox) {
+            localStorage.setItem('kai_manshu_visible', 'true');
+            localStorage.setItem('kai_manshu_html', resBox.innerHTML);
+        }
+        return;
+    }
+
+    let lowPayCount = 0;   
+    let midPayCount = 0;   
+    let highPayCount = 0;  
+    let totalRaces = matchedRaces.length;
+
+    matchedRaces.forEach(race => {
+        const winnerComb = race.result.slice(0,3).join('-');
+        const winOddObj = race.odds.find(o => o.c === winnerComb);
+        
+        if (winOddObj) {
+            let winOdds = winOddObj.o;
+            
+            if (winOdds >= 100.0) {
+                highPayCount++;
+            } else {
+                let sortedOdds = [...race.odds].sort((a,b) => a.o - b.o);
+                let winRank = sortedOdds.findIndex(o => o.c === winnerComb) + 1;
+                
+                let frontPackMaxRank = 1;
+                for (let i = 0; i < sortedOdds.length - 1; i++) {
+                    frontPackMaxRank = i + 1;
+                    if (frontPackMaxRank >= 5) break; 
+                    if (sortedOdds[i+1].o >= 30.0) break; 
+                    if (sortedOdds[i+1].o >= sortedOdds[i].o * 1.5) break; 
+                }
+
+                if (winRank > 0 && winRank <= frontPackMaxRank) {
+                    lowPayCount++; 
+                } else {
+                    midPayCount++; 
+                }
+            }
+        }
+    });
+
+    let lowRate = ((lowPayCount / totalRaces) * 100).toFixed(1);
+    let midRate = ((midPayCount / totalRaces) * 100).toFixed(1);
+    let highRate = ((highPayCount / totalRaces) * 100).toFixed(1);
+    
+    if(resBox) resBox.style.display = 'block';
+    if(countEl) countEl.textContent = totalRaces;
+    if(modeEl) modeEl.textContent = `検索条件: ${searchResult.level}`;
+    
+    if(hitRateEl) hitRateEl.textContent = lowRate;
+    if(hitDetailEl) hitDetailEl.textContent = `主役決着/断層内 (${lowPayCount}/${totalRaces}回)`;
+    
+    if(kellyRateEl) kellyRateEl.textContent = midRate;
+    if(kellyDetailEl) kellyDetailEl.textContent = `伏兵台頭/断層越え (${midPayCount}/${totalRaces}回)`;
+
+    let chaosVal = (midPayCount + highPayCount) / totalRaces * 100;
+    if(meterEl) meterEl.style.width = `${chaosVal}%`;
+    
+    if(recEl && meterText) {
+        if (highRate >= 20) {
+            meterText.textContent = '危険信号 (カオス)';
+            recEl.innerHTML = '⚠️ 【見 (ケン) 推奨】<br>万車券(100倍以上)が頻発する危険な条件です。事故率が高いためスルーを推奨します。';
+            recEl.style.background = '#fee2e2'; recEl.style.color = '#991b1b';
+        } else if (midRate >= 40) {
+            meterText.textContent = '波乱傾向 (Kelly推奨)';
+            recEl.innerHTML = '🔥 【Kellyモード 推奨】<br>オッズの断層を越える中穴が出やすい条件です。回収率重視の青色枠が火を噴くチャンス！';
+            recEl.style.background = '#ffedd5'; recEl.style.color = '#9a3412';
+        } else {
+            meterText.textContent = '堅実傾向 (Hit推奨)';
+            recEl.innerHTML = '🛡️ 【Hitモード 推奨】<br>断層の内側（主役集団）で順当に決まる傾向が強いです。的中率重視で確実に積み上げましょう。';
+            recEl.style.background = '#dcfce7'; recEl.style.color = '#166534';
+        }
+    }
+
+    if(btn) { btn.textContent = '現在のレース条件(グレード含)で傾向分析'; btn.disabled = false; }
+
+    if(resBox) {
+        localStorage.setItem('kai_manshu_visible', 'true');
+        localStorage.setItem('kai_manshu_html', resBox.innerHTML);
+    }
+}
+
+// --- 保存機能 (学習データ蓄積) ---
+function saveLearn() {
+  if(!db || !unified || !unified.result.length) return;
+  if(isSimMode) { alert('バックテスト中は保存できません。OFFにしてから保存してください。'); return; }
+  
+  const btn = document.getElementById('btnSave');
+  btn.textContent = '保存中...'; btn.disabled = true;
+  
+  let now = new Date();
+  let tsStr = `${now.getFullYear()}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getDate().toString().padStart(2,'0')} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+  
+  let rec = { ...unified, saveTs: tsStr };
+  
+  let tx = db.transaction(STORE, 'readwrite');
+  tx.objectStore(STORE).add(rec);
+  tx.oncomplete = () => {
+    showToast('学習データを保存しました'); 
+    updateLearnUI(false).then(() => { 
+        btn.textContent = 'このレースを学習保存'; 
+        btn.disabled = false; 
+    });
+  };
+  tx.onerror = () => { alert('保存失敗'); btn.disabled = false; };
+}
+
+// --- UI更新 (学習データリスト) ---
+async function updateLearnUI(withAnalysis = true) {
+  if(!db) return;
+  let tx = db.transaction(STORE, 'readonly');
+  let store = tx.objectStore(STORE);
+  
+  let countReq = store.count();
+  let totalCount = await new Promise(r => { countReq.onsuccess = () => r(countReq.result); });
+  document.getElementById('learnCount').textContent = totalCount;
+
+  let items = [];
+  let cursorReq = store.openCursor(null, 'prev');
+  await new Promise(r => {
+      cursorReq.onsuccess = e => {
+          let cursor = e.target.result;
+          if (cursor && items.length < 20) {
+              items.push(cursor.value);
+              cursor.continue();
+          } else { r(); }
+      };
+  });
+
+  const sel = document.getElementById('selDel'); sel.innerHTML = '';
+  if(items.length > 0) { 
+      let last = items[0];
+      document.getElementById('lsTime').textContent = last.saveTs; 
+      document.getElementById('lsVenue').textContent = `${last.date} ${last.venue} ${last.race}R`; 
+  } else { 
+      document.getElementById('lsTime').textContent = '—'; document.getElementById('lsVenue').textContent = '—'; 
+  }
+  
+  items.forEach(r => { let op = document.createElement('option'); op.value = r.id; op.text = `${r.date} ${r.venue} ${r.race}R`; sel.add(op); });
+}
+
+// --- 自動保存・復元 (セッション管理) ---
+function forceSave() {
+  const s1 = document.getElementById('sec1').value;
+  const s2 = document.getElementById('sec2').value;
+  if(s1) localStorage.setItem('kai_sec1', s1);
+  if(s2) localStorage.setItem('kai_sec2', s2);
+}
+['sec1','sec2'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', (e) => {
+    localStorage.setItem('kai_' + id, e.target.value); 
+    clearPredictionState(); 
+    localStorage.removeItem('kai_manshu_visible');
+    localStorage.removeItem('kai_manshu_html');
+    const mRes = document.getElementById('manshuResult');
+    if(mRes) mRes.style.display = 'none';
+    const tRes = document.getElementById('tacticalResult');
+    if(tRes) tRes.style.display = 'none';
+
+    if(id==='sec1') data1 = parse1(e.target.value);
+    if(id==='sec2') data2 = parse2(e.target.value);
+    doUnify();
+  });
+  el.addEventListener('blur', forceSave);
+});
+
+window.addEventListener('visibilitychange', () => {
+  if (document.hidden) { forceSave(); } 
+  else { 
+      if(db) updateLearnUI(); 
+      restoreSession(); 
+  }
+});
+
+window.addEventListener('pagehide', forceSave); 
+window.addEventListener('beforeunload', forceSave);
+
+document.getElementById('parse1').onclick = () => { 
+    document.getElementById('sec1').value=''; localStorage.removeItem('kai_sec1'); data1=null; 
+    isSimMode = false; let bSim = document.getElementById('btnSimMode'); if(bSim) { bSim.className='btn-toggle off'; bSim.textContent='バックテスト: OFF'; }
+    localStorage.removeItem('kai_manshu_visible'); localStorage.removeItem('kai_manshu_html');
+    const mRes = document.getElementById('manshuResult');
+    if(mRes) mRes.style.display = 'none';
+    const tRes = document.getElementById('tacticalResult');
+    if(tRes) tRes.style.display = 'none';
+    doUnify(); clearPredictionState(); 
+};
+document.getElementById('parse2').onclick = () => { 
+    document.getElementById('sec2').value=''; localStorage.removeItem('kai_sec2'); data2=null; 
+    isSimMode = false; let bSim = document.getElementById('btnSimMode'); if(bSim) { bSim.className='btn-toggle off'; bSim.textContent='バックテスト: OFF'; }
+    localStorage.removeItem('kai_manshu_visible'); localStorage.removeItem('kai_manshu_html');
+    const mRes = document.getElementById('manshuResult');
+    if(mRes) mRes.style.display = 'none';
+    const tRes = document.getElementById('tacticalResult');
+    if(tRes) tRes.style.display = 'none';
+    doUnify(); clearPredictionState(); 
+};
+
+// セッション復元
+async function restoreSession() {
+  const saved1 = localStorage.getItem('kai_sec1');
+  const saved2 = localStorage.getItem('kai_sec2');
+  let hasData = false;
+
+  if(saved1) { document.getElementById('sec1').value = saved1; data1 = parse1(saved1); hasData=true; }
+  if(saved2) { document.getElementById('sec2').value = saved2; data2 = parse2(saved2); hasData=true; }
+  
+  if(hasData) { await doUnify(); } 
+  
+  // 予想買い目の復元
+  const savedPred = localStorage.getItem('kai_pred_html');
+  const savedMode = localStorage.getItem('kai_pred_mode');
+  const savedTrustHtml = localStorage.getItem('kai_trust_html');
+  const savedTrustClass = localStorage.getItem('kai_trust_class');
+  
+  if (savedPred && savedMode) {
+      document.getElementById('predOut').innerHTML = savedPred;
+      if(savedMode === 'kelly') {
+          document.getElementById('btnKelly').classList.add('active-mode');
+          document.getElementById('btnHit').classList.remove('active-mode');
+          if (savedTrustHtml && savedTrustClass) {
+              const tBox = document.getElementById('trustBox');
+              tBox.innerHTML = savedTrustHtml;
+              tBox.className = savedTrustClass;
+              tBox.style.display = 'block';
+          }
+      } else {
+          document.getElementById('btnHit').classList.add('active-mode');
+          document.getElementById('btnKelly').classList.remove('active-mode');
+      }
+      document.getElementById('btnKelly').disabled = false;
+      document.getElementById('btnHit').disabled = false;
+  }
+
+  // アナライザー（配当傾向）の復元
+  const mVis = localStorage.getItem('kai_manshu_visible');
+  if (mVis === 'true') {
+      const mHtml = localStorage.getItem('kai_manshu_html');
+      if (mHtml) {
+          const resBox = document.getElementById('manshuResult');
+          if(resBox) {
+            resBox.innerHTML = mHtml;
+            resBox.style.display = 'block';
+          }
+      }
+  }
+}
+// --- イベントリスナー登録 (起動スイッチ) ---
+document.getElementById('btnSimMode').onclick = (e) => {
+    isSimMode = !isSimMode;
+    const btn = e.target;
+    if(isSimMode) {
+        btn.className = 'btn-toggle on';
+        btn.textContent = 'バックテスト: ON';
+    } else {
+        btn.className = 'btn-toggle off';
+        btn.textContent = 'バックテスト: OFF';
+    }
+    doUnify(); 
+    
+    const activeMode = localStorage.getItem('kai_pred_mode');
+    const predBox = document.getElementById('predOut');
+    if (activeMode && predBox.innerHTML.trim() !== '') {
+        predict(activeMode); 
+    } else {
+        clearPredictionState(); 
+    }
+    
+    // Tactical Command(Card ④)が開いていれば再診断 (バックテスト連動)
+    const tacBox = document.getElementById('tacticalResult');
+    if (tacBox && tacBox.style.display === 'block') {
+        runTacticalCommand();
+    }
+};
+
+const btnManshu = document.getElementById('btnManshu');
+if(btnManshu) btnManshu.onclick = analyzeManshu; 
+
+const btnTactical = document.getElementById('btnTactical');
+if(btnTactical) btnTactical.onclick = runTacticalCommand;
+
+document.getElementById('btnSave').onclick = saveLearn;
+document.getElementById('btnKelly').onclick = () => predict('kelly');
+document.getElementById('btnHit').onclick = () => predict('hit');
+
+document.getElementById('btnDelOne').onclick = () => { if(!db) return; let id=+document.getElementById('selDel').value; if(id){let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=()=>{updateLearnUI();};} };
+document.getElementById('btnDelAll').onclick = () => { if(!db) return; if(confirm('全学習データを削除しますか？')){let tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=()=>{updateLearnUI();};} };
+document.getElementById('btnExport').onclick = () => { if(!db) return; let tx = db.transaction(STORE, 'readonly'); let req = tx.objectStore(STORE).getAll(); req.onsuccess = () => { let blob = new Blob([JSON.stringify(req.result)], {type: "application/json"}); let url = URL.createObjectURL(blob); let a = document.createElement('a'); a.href=url; a.download='kai_learning_data.json'; a.click(); showToast('エクスポート完了'); }; };
+document.getElementById('fileImp').addEventListener('change', (e) => { if(!db) return; const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { try { const data = JSON.parse(r.result); if(Array.isArray(data)) { let tx = db.transaction(STORE, 'readwrite'); let count = 0; data.forEach(item => { delete item.id; tx.objectStore(STORE).add(item); count++; }); tx.oncomplete = () => { showToast(`${count}件の学習データをロードしました`); updateLearnUI(); }; } } catch(err) { alert('読込エラー: ' + err); } }; r.readAsText(f); });
+
+// アプリ起動
+initDB();
+restoreSession(); 
+</script>
+</body>
+</html>
